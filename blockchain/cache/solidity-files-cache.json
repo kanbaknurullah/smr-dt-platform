@@ -1,0 +1,41 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "/Users/nurullahkanbak/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/TelemetryNotary.sol": {
+      "lastModificationDate": 1755331271299,
+      "contentHash": "b95f73c2799937fe03ec6c54803739b7",
+      "sourceName": "contracts/TelemetryNotary.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "TelemetryNotary"
+      ]
+    }
+  }
+}
