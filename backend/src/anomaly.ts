@@ -1,4 +1,4 @@
-import { Telemetry } from "./types";
+import { Telemetry } from "./types.js";
 
 // Simple rolling z-score anomaly detector (no ML deps)
 const windows: Record<string, number[]> = {

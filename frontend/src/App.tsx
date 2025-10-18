@@ -6,6 +6,10 @@ import Blockchain from "./pages/Blockchain";
 import AI from "./pages/AI";
 import { connectSocket } from "./lib/socket";
 import { nextDemoSample } from "./lib/demo";
+import Compliance from "./pages/Compliance";
+import Grid from "./pages/Grid";
+import Supply from "./pages/Supply";
+import Waste from "./pages/Waste";
 
 type Telemetry = any;
 
@@ -13,37 +17,59 @@ export default function App() {
   const [active, setActive] = useState("Dashboard");
   const [history, setHistory] = useState<Telemetry[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
-  const demo = import.meta.env.VITE_DEMO_MODE === 'true';
+  const demo = import.meta.env.VITE_DEMO_MODE === "true";
 
-  useEffect(()=>{
+  useEffect(() => {
     if (demo) {
-      const id = setInterval(()=>{
+      const id = setInterval(() => {
         const s = nextDemoSample();
-        setHistory(h=>[...h.slice(-60), s]);
-        if (s.anomaly_score > 3) setAlerts(a=>[...a, { ts: s.ts, type:"anomaly", score: s.anomaly_score }]);
+        setHistory((h) => [...h.slice(-60), s]);
+        if (s.anomaly_score > 3)
+          setAlerts((a) => [
+            ...a,
+            { ts: s.ts, type: "anomaly", score: s.anomaly_score },
+          ]);
       }, 1000);
-      return ()=>clearInterval(id);
+      return () => clearInterval(id);
     } else {
       const sock = connectSocket();
       if (!sock) return;
-      sock.on("telemetry", (msg:any)=> setHistory(h=>[...h.slice(-60), msg]));
-      sock.on("alert", (a:any)=> setAlerts(prev=>[...prev, a]));
-      return ()=> sock.close();
+      sock.on("telemetry", (msg: any) =>
+        setHistory((h) => [...h.slice(-60), msg])
+      );
+      sock.on("alert", (a: any) => setAlerts((prev) => [...prev, a]));
+      return () => sock.close();
     }
   }, [demo]);
 
-  const tabs = useMemo(()=>["Dashboard","Twin","Blockchain","AI"],[]);
+  const tabs = useMemo(
+    () => [
+      "Dashboard",
+      "Twin",
+      "Blockchain",
+      "AI",
+      "Compliance",
+      "Grid",
+      "Supply",
+      "Waste",
+    ],
+    []
+  );
   return (
     <div className="max-w-6xl mx-auto p-4">
       <h1 className="text-2xl font-semibold mb-2">SMR Digital Twin Platform</h1>
       <p className="text-sm text-slate-600 mb-4">
         {demo ? "Demo Mode (UI-only, no backend)" : "Connected to backend"}
       </p>
-      <Tabs tabs={tabs} active={active} onChange={setActive}/>
-      {active==="Dashboard" && <Dashboard history={history} />}
-      {active==="Twin" && <Twin history={history} />}
-      {active==="Blockchain" && <Blockchain />}
-      {active==="AI" && <AI history={history} alerts={alerts} />}
+      <Tabs tabs={tabs} active={active} onChange={setActive} />
+      {active === "Dashboard" && <Dashboard history={history} />}
+      {active === "Twin" && <Twin history={history} />}
+      {active === "Blockchain" && <Blockchain />}
+      {active === "AI" && <AI history={history} alerts={alerts} />}
+      {active === "Compliance" && <Compliance />}
+      {active === "Grid" && <Grid />}
+      {active === "Supply" && <Supply />}
+      {active === "Waste" && <Waste />}
     </div>
   );
 }

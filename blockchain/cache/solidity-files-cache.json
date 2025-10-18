@@ -1,7 +1,260 @@
 {
   "_format": "hh-sol-cache-2",
   "files": {
-    "/Users/nurullahkanbak/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/TelemetryNotary.sol": {
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/AnomalyGuardian.sol": {
+      "lastModificationDate": 1755935505931,
+      "contentHash": "c1d50ba2369773a0e05f2f4359a904d0",
+      "sourceName": "contracts/AnomalyGuardian.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "AnomalyGuardian"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/ComplianceRegistry.sol": {
+      "lastModificationDate": 1755935516104,
+      "contentHash": "1f0a01c88f38dae7ea2e6073e36917b3",
+      "sourceName": "contracts/ComplianceRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "ComplianceRegistry"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/GridCoordinator.sol": {
+      "lastModificationDate": 1755935525960,
+      "contentHash": "b313d2571fd196b1b375bf10941ecdf5",
+      "sourceName": "contracts/GridCoordinator.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "GridCoordinator"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/IdentityRegistry.sol": {
+      "lastModificationDate": 1755935483810,
+      "contentHash": "c2f9445038807ce3052819fd60882257",
+      "sourceName": "contracts/IdentityRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "IdentityRegistry"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/PartRegistry.sol": {
+      "lastModificationDate": 1755935547143,
+      "contentHash": "ebdd6df50a0981814199b3803939ad82",
+      "sourceName": "contracts/PartRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "ISup",
+        "PartRegistry"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/StartupLog.sol": {
+      "lastModificationDate": 1755935495521,
+      "contentHash": "00983425be9901f0b9fd9f79ed531af3",
+      "sourceName": "contracts/StartupLog.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "StartupLog"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/SupplierRegistry.sol": {
+      "lastModificationDate": 1755935536504,
+      "contentHash": "46492e2e4c74b25af35bdaa87ff47f37",
+      "sourceName": "contracts/SupplierRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "SupplierRegistry"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/TelemetryNotary.sol": {
       "lastModificationDate": 1755331271299,
       "contentHash": "b95f73c2799937fe03ec6c54803739b7",
       "sourceName": "contracts/TelemetryNotary.sol",
@@ -35,6 +288,42 @@
       ],
       "artifacts": [
         "TelemetryNotary"
+      ]
+    },
+    "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/WasteRegistry.sol": {
+      "lastModificationDate": 1755935556525,
+      "contentHash": "2e6b8ae5f4332b1fbba2d042fa6ce3dd",
+      "sourceName": "contracts/WasteRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "WasteRegistry"
       ]
     }
   }

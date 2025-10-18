@@ -72,7 +72,10 @@ flow = 4200.0        # kg/s
 
 async def simulate():
     global rod_position, power, temp, pressure, flux, flow
-    uri = "ws://localhost:4001/ingest"
+    # uri = "ws://localhost:4001/ingest"
+    uri = "wss://smr-dt-backend-78914853431.us-central1.run.app/ingest"
+    # uri = "wss://smr-dt-backend-78914853431.us-central1.run.app/ingest"
+    # uri = os.getenv("BACKEND_WS_URL", "wss://smr-dt-backend-78914853431.us-central1.run.app/ingest")
     async with websockets.connect(uri) as ws:
         while True:
             # Dynamics (toy)

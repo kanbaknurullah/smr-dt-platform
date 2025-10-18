@@ -1,0 +1,7 @@
+# Ignore .env files in all subdirectories
+**/.env
+
+backend/.env
+blockchain/.env
+frontend/.env
+simulation/.env

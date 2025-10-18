@@ -3,20 +3,24 @@ import cors from "cors";
 import { Server } from "socket.io";
 import { WebSocketServer } from "ws";
 
-import { PORT } from "./config";
-import { Telemetry } from "./types";
-import { pushTelemetry } from "./storage";
-import { anomalyScore } from "./anomaly";
-import { pushToBatch, startBatcher } from "./notarizer";
-import routes from "./routes";
+import { PORT } from "./config.js";
+import { Telemetry } from "./types.js";
+import { pushTelemetry } from "./storage.js";
+import { anomalyScore } from "./anomaly.js";
+import { pushToBatch, startBatcher } from "./notarizer.js";
+import routes from "./routes.js";
+import { getContracts } from "./chain.js";
+import dotenv from "dotenv";
+dotenv.config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api", routes);
+app.get("/ingest", (_req, res) => res.sendStatus(200));
 
-const server = app.listen(PORT, () =>
+const server = app.listen(PORT, "0.0.0.0", () =>
   console.log(`Backend listening on http://localhost:${PORT}`)
 );
 
@@ -28,15 +32,21 @@ io.on("connection", (socket) => {
 });
 
 // WS server for simulator ingest
-const ingestServer = new WebSocketServer({ port: 4001, path: "/ingest" });
+const ingestServer = new WebSocketServer({ server, path: "/ingest" });
 
 ingestServer.on("connection", (ws) => {
-  ws.on("message", (raw: Buffer) => {
+  ws.on("message", async (raw: Buffer) => {
     try {
       const doc: Telemetry = JSON.parse(raw.toString());
       // compute anomaly score
       const a = anomalyScore(doc);
       const payload = { ...doc, anomaly_score: Number(a.toFixed(2)) };
+      const { guard } = getContracts();
+      await guard.check(
+        Math.round(payload.signals.core_outlet_temp_C),
+        Math.round(payload.signals.primary_pressure_MPa),
+        Math.round(payload.signals.neutron_flux_proxy)
+      );
       pushTelemetry(payload as any);
       pushToBatch(payload);
       io.emit("telemetry", payload);

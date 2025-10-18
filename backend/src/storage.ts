@@ -1,4 +1,4 @@
-import { Telemetry } from "./types";
+import { Telemetry } from "./types.js";
 
 export const telemetryRing: Telemetry[] = [];
 export const batches: {

@@ -14,26 +14,188 @@ import * as Contracts from ".";
 declare module "hardhat/types/runtime" {
   interface HardhatEthersHelpers extends HardhatEthersHelpersBase {
     getContractFactory(
+      name: "AnomalyGuardian",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.AnomalyGuardian__factory>;
+    getContractFactory(
+      name: "ComplianceRegistry",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.ComplianceRegistry__factory>;
+    getContractFactory(
+      name: "GridCoordinator",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.GridCoordinator__factory>;
+    getContractFactory(
+      name: "IdentityRegistry",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.IdentityRegistry__factory>;
+    getContractFactory(
+      name: "ISup",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.ISup__factory>;
+    getContractFactory(
+      name: "PartRegistry",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.PartRegistry__factory>;
+    getContractFactory(
+      name: "StartupLog",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.StartupLog__factory>;
+    getContractFactory(
+      name: "SupplierRegistry",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.SupplierRegistry__factory>;
+    getContractFactory(
       name: "TelemetryNotary",
       signerOrOptions?: ethers.Signer | FactoryOptions
     ): Promise<Contracts.TelemetryNotary__factory>;
+    getContractFactory(
+      name: "WasteRegistry",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.WasteRegistry__factory>;
 
+    getContractAt(
+      name: "AnomalyGuardian",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.AnomalyGuardian>;
+    getContractAt(
+      name: "ComplianceRegistry",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.ComplianceRegistry>;
+    getContractAt(
+      name: "GridCoordinator",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.GridCoordinator>;
+    getContractAt(
+      name: "IdentityRegistry",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.IdentityRegistry>;
+    getContractAt(
+      name: "ISup",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.ISup>;
+    getContractAt(
+      name: "PartRegistry",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.PartRegistry>;
+    getContractAt(
+      name: "StartupLog",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.StartupLog>;
+    getContractAt(
+      name: "SupplierRegistry",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.SupplierRegistry>;
     getContractAt(
       name: "TelemetryNotary",
       address: string | ethers.Addressable,
       signer?: ethers.Signer
     ): Promise<Contracts.TelemetryNotary>;
+    getContractAt(
+      name: "WasteRegistry",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.WasteRegistry>;
 
+    deployContract(
+      name: "AnomalyGuardian",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.AnomalyGuardian>;
+    deployContract(
+      name: "ComplianceRegistry",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.ComplianceRegistry>;
+    deployContract(
+      name: "GridCoordinator",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.GridCoordinator>;
+    deployContract(
+      name: "IdentityRegistry",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.IdentityRegistry>;
+    deployContract(
+      name: "ISup",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.ISup>;
+    deployContract(
+      name: "PartRegistry",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.PartRegistry>;
+    deployContract(
+      name: "StartupLog",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.StartupLog>;
+    deployContract(
+      name: "SupplierRegistry",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.SupplierRegistry>;
     deployContract(
       name: "TelemetryNotary",
       signerOrOptions?: ethers.Signer | DeployContractOptions
     ): Promise<Contracts.TelemetryNotary>;
+    deployContract(
+      name: "WasteRegistry",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.WasteRegistry>;
 
+    deployContract(
+      name: "AnomalyGuardian",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.AnomalyGuardian>;
+    deployContract(
+      name: "ComplianceRegistry",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.ComplianceRegistry>;
+    deployContract(
+      name: "GridCoordinator",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.GridCoordinator>;
+    deployContract(
+      name: "IdentityRegistry",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.IdentityRegistry>;
+    deployContract(
+      name: "ISup",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.ISup>;
+    deployContract(
+      name: "PartRegistry",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.PartRegistry>;
+    deployContract(
+      name: "StartupLog",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.StartupLog>;
+    deployContract(
+      name: "SupplierRegistry",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.SupplierRegistry>;
     deployContract(
       name: "TelemetryNotary",
       args: any[],
       signerOrOptions?: ethers.Signer | DeployContractOptions
     ): Promise<Contracts.TelemetryNotary>;
+    deployContract(
+      name: "WasteRegistry",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.WasteRegistry>;
 
     // default types
     getContractFactory(
