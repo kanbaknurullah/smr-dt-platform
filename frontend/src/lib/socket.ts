@@ -2,8 +2,8 @@ import { io, Socket } from "socket.io-client";
 
 export function connectSocket(): Socket | null {
   if (import.meta.env.VITE_DEMO_MODE === "true") return null;
-  // const url = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  const url = "https://smr-dt-backend-78914853431.us-central1.run.app";
+  const url = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+  // const url = "https://smr-dt-backend-78914853431.us-central1.run.app";
   const socket = io(url, {
     // transports: ["websocket"],
     path: "/ui-socket", // must match backend

@@ -3,8 +3,8 @@ import { Buffer } from "buffer";
 const hex = (s:string)=>"0x"+Buffer.from(s).toString("hex").padEnd(64,"0");
 
 export default function Waste(){
-  // const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
+  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+  // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
   const [id, setId] = useState("waste-drum-001");
   const [meta, setMeta] = useState("UOX, 200kg");
   const [state, setState] = useState(0);

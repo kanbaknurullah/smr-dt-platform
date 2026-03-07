@@ -3,8 +3,8 @@ import { Buffer } from "buffer";
 const hex = (s:string)=>"0x"+Buffer.from(s).toString("hex").padEnd(64,"0");
 
 export default function Supply(){
-  // const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
+  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+  // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
   const [supplier, setSupplier] = useState("");
   const [partId, setPartId] = useState("pump-A1");
   const [spec, setSpec] = useState("SPECv1");

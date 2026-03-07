@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 
 export default function Compliance(){
-  // const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
+  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+  // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
   const [latest, setLatest] = useState<any>(null);
   const [resu, setResu] = useState<any>(null);
 

@@ -11,8 +11,8 @@ type Batch = {
 
 export default function Blockchain() {
   const [batches, setBatches] = useState<Batch[]>([]);
-  // const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
+  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+  // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
   const demo = import.meta.env.VITE_DEMO_MODE === "true";
 
   useEffect(() => {

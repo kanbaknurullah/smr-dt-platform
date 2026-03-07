@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 export default function Grid(){
-  // const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
+  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+  // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
   const [plantId, setPlantId] = useState("0x" + "736d72".padEnd(64,"0")); // "smr" demo id
   const [mw, setMw] = useState("150");
 

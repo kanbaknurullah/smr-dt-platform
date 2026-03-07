@@ -1,0 +1,4 @@
+dataset,rows,accuracy,precision,recall,f1,forecast_lead_time_steps
+smr_telemetry_long_5min_5years,525600,1.0,1.0,1.0,1.0,0
+smr_telemetry_medium_1min_1year,525600,1.0,1.0,1.0,1.0,0
+smr_telemetry_short_1hz_2hours,7200,1.0,1.0,1.0,1.0,0
