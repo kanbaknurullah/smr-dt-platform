@@ -1,0 +1,127 @@
+{
+  "monitor": {
+    "THRESHOLD": 4,
+    "PERSIST": 5,
+    "SHORT": 10,
+    "LAG": 60,
+    "BASELINE": 600
+  },
+  "n_runs_per_setting": 100,
+  "settings": {
+    "demo": {
+      "onset_s": 120,
+      "ramp_s": 600,
+      "flow_end": 0.65,
+      "duration_s": 1200,
+      "seeds": [
+        4000,
+        4099
+      ],
+      "detection_rate": 1.0,
+      "runs_with_pre_onset_alert": 0,
+      "delay_s": {
+        "n": 100,
+        "median": 84.0,
+        "p25": 78.0,
+        "p75": 93.0,
+        "min": 66.0,
+        "max": 130.0
+      },
+      "flow_fraction_at_alert": {
+        "n": 100,
+        "median": 0.951,
+        "p25": 0.9457,
+        "p75": 0.9545,
+        "min": 0.9242,
+        "max": 0.9615
+      },
+      "temp_true_at_alert_C": {
+        "n": 100,
+        "median": 305.675,
+        "p25": 305.5775,
+        "p75": 305.8125,
+        "min": 305.45,
+        "max": 306.45
+      },
+      "trip_after_onset_s": {
+        "n": 100,
+        "median": 585.0,
+        "p25": 585.0,
+        "p75": 585.0,
+        "min": 584.0,
+        "max": 586.0
+      },
+      "lead_before_trip_s": {
+        "n": 100,
+        "median": 501.0,
+        "p25": 492.0,
+        "p75": 507.0,
+        "min": 455.0,
+        "max": 519.0
+      },
+      "max_score": {
+        "n": 100,
+        "median": 4.99,
+        "p25": 4.887499999999999,
+        "p75": 5.18,
+        "min": 4.61,
+        "max": 5.78
+      }
+    },
+    "default": {
+      "onset_s": 1200,
+      "ramp_s": 3600,
+      "flow_end": 0.65,
+      "duration_s": 7200,
+      "seeds": [
+        4100,
+        4199
+      ],
+      "detection_rate": 0.0,
+      "runs_with_pre_onset_alert": 0,
+      "delay_s": null,
+      "flow_fraction_at_alert": null,
+      "temp_true_at_alert_C": null,
+      "trip_after_onset_s": {
+        "n": 100,
+        "median": 2968.0,
+        "p25": 2967.0,
+        "p75": 2969.0,
+        "min": 2964.0,
+        "max": 2973.0
+      },
+      "lead_before_trip_s": null,
+      "max_score": {
+        "n": 100,
+        "median": 2.745,
+        "p25": 2.6675,
+        "p75": 2.82,
+        "min": 2.52,
+        "max": 3.02
+      }
+    },
+    "nominal": {
+      "onset_s": null,
+      "ramp_s": 0,
+      "flow_end": 1.0,
+      "duration_s": 3600,
+      "seeds": [
+        4200,
+        4299
+      ],
+      "hours": 100.0,
+      "alerts": 0,
+      "runs_with_alert": 0,
+      "alerts_per_hour": 0.0,
+      "max_score": {
+        "n": 100,
+        "median": 1.27,
+        "p25": 1.19,
+        "p75": 1.3625,
+        "min": 1.1,
+        "max": 1.65
+      }
+    }
+  },
+  "runtime_s": 12.9
+}

@@ -16,6 +16,7 @@ random numbers, not measurements.
 | `src/detectors.py` | RPS trip, pre-trip alarm, EWMA, CUSUM, OLS, ARIMA(1,1,1), BSTS-T, BSTS-DT |
 | `src/run_prognostics.py` | E1: early warning at an equal 5 % false-alarm budget, calibration, cost |
 | `src/run_anomaly.py` | E2: rule envelope, DT residual, OC-SVM (raw / physics features), hybrid |
+| `src/run_monitor_replay.py`, `src/monitor_replay.mts` | E4: offline replay of the streaming backend's online monitor (`backend/src/anomaly.ts`) on telemetry from the live simulator (`simulation/plant.py`) |
 | `blockchain_bench/` | E3: 4-validator Hyperledger Besu QBFT network and `bench.mjs` |
 | `src/make_figures.py`, `src/make_diagrams.py` | All manuscript figures |
 | `results/` | CSV/JSON outputs used by the manuscript |
@@ -28,6 +29,7 @@ pip install -r requirements.txt
 cd src
 python run_prognostics.py      # ~2 min
 python run_anomaly.py          # ~1.5 min
+python run_monitor_replay.py    # ~15 s; needs Node 20+ and `npm ci` in ../backend (tsx)
 python make_figures.py && python make_diagrams.py
 ```
 
@@ -45,4 +47,4 @@ docker compose down
 `bench_account.json`, `networkFiles/keys/` and `data/` hold keys for the throw-away local network only.
 They are git-ignored; never reuse them on a real network.
 
-Seeds: fit set 999; validation 1000–1005 (E2 also 1500, 900, 901); test 2000–2006.
+Seeds: fit set 999; validation 1000–1005 (E2 also 1500, 900, 901); test 2000–2006; E4 4000–4099 (demo transient), 4100–4199 (default transient), 4200–4299 (nominal).

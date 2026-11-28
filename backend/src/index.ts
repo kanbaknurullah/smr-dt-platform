@@ -6,7 +6,7 @@ import { WebSocketServer } from "ws";
 import { PORT } from "./config.js";
 import { Telemetry } from "./types.js";
 import { pushTelemetry } from "./storage.js";
-import { anomalyScore, THRESHOLD, PERSIST, ENVELOPE } from "./anomaly.js";
+import { createMonitor, ENVELOPE } from "./anomaly.js";
 import { pushToBatch, startBatcher } from "./notarizer.js";
 import routes from "./routes.js";
 import { getContracts } from "./chain.js";
@@ -44,7 +44,7 @@ server.on("upgrade", (req, socket, head) => {
   // other paths (e.g. /ui-socket) are handled by Socket.IO's own upgrade listener
 });
 
-let above = 0;          // consecutive samples above the anomaly threshold
+const monitor = createMonitor();
 let lastGuardTx = 0;    // rate-limit on-chain envelope records
 
 ingestServer.on("connection", (ws) => {
@@ -56,15 +56,14 @@ ingestServer.on("connection", (ws) => {
       console.error("bad message:", e);
       return;
     }
-    const a = anomalyScore(doc);
+    const { score: a, alert } = monitor.update(doc);
     const payload = { ...doc, anomaly_score: Number(a.toFixed(2)) };
     pushTelemetry(payload as any);
     pushToBatch(payload);
     io.emit("telemetry", payload);
 
     // alert once when the score has stayed above the threshold for PERSIST samples
-    above = a > THRESHOLD ? above + 1 : 0;
-    if (above === PERSIST) {
+    if (alert) {
       io.emit("alert", { ts: doc.ts, type: "anomaly", score: a });
       console.log(`anomaly alert: score ${a.toFixed(2)}`, payload.signals);
     }
