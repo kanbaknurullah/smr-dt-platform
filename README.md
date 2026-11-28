@@ -72,3 +72,7 @@ What the dashboard covers:
 
 Public-testnet transactions of the deployed prototype:
 [Sepolia, TelemetryNotary `0xa65Dbf8C76FeADDD299C2389370C90068282177D`](https://sepolia.etherscan.io/address/0xa65Dbf8C76FeADDD299C2389370C90068282177D).
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
