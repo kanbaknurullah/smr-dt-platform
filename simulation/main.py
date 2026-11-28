@@ -3,20 +3,35 @@ import websockets
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 # -------------------------------
-# Simulation parameters
+# 0D lumped-parameter SMR primary-system model (manuscript Eqs. 1-3, Table 2;
+# identical to experiments_v2/src/smr_model.py)
+#   C dT/dt = P - m * cp * (T - T_in),   P = P0 * (1 + alpha_T * (T - T0))
+# Demo cycle (repeats every 2 h): 20 min nominal, 60 min gradual pump
+# degradation to 65 % flow (crosses the 320 degC trip set-point), 40 min hold.
 # -------------------------------
-rod_position = 0.5
-power = 100.0
-temp = 300.0
-pressure = 15.0
-flux = 0.8
-flow = 4200.0
+P0 = 160e6        # W
+C = 3.5e8         # J/K
+CP = 5.2e3        # J/(kg K)
+M0 = 770.0        # kg/s
+T_IN = 265.0      # degC
+ALPHA_T = -3.5e-4 # 1/K
+T0 = T_IN + P0 / (M0 * CP)   # ~305 degC
+CYCLE_S, ONSET_S, RAMP_S, F_END = 7200, 1200, 3600, 0.65
+
+temp = T0
+power = P0
+
+
+def flow_fraction(t_cycle: float) -> float:
+    r = min(max((t_cycle - ONSET_S) / RAMP_S, 0.0), 1.0)
+    return 1.0 - (1.0 - F_END) * r
+
 
 async def simulate():
-    global rod_position, power, temp, pressure, flux, flow
+    global power, temp
     start_time = time.time()
 
-    uri = "ws://localhost:8080/ingest"
+    uri = os.getenv("BACKEND_WS", "ws://localhost:8080/ingest")
 
     print(f"🔌 Connecting to backend: {uri}")
 
@@ -25,35 +40,28 @@ async def simulate():
             async with websockets.connect(uri) as ws:
                 print("✅ Connected to backend WS")
 
-                degradation_start = 1200
-                pump_efficiency = 1.0
-
                 while True:
-                    sim_time = int(time.time() - start_time)
-                    # sim_time = int(time.time())
-                    if sim_time > degradation_start:
-                        pump_efficiency -= 0.00005
-                        pump_efficiency = max(0.7, pump_efficiency)
-                    power += (rod_position - 0.5) * 1.2 + random.uniform(-0.15, 0.15)
-                    power = max(0, power)
+                    t_cycle = (time.time() - start_time) % CYCLE_S
+                    if t_cycle < 1.5:          # new cycle: plant restored to nominal
+                        temp = T0
+                    m_true = M0 * flow_fraction(t_cycle) * (1 + random.gauss(0, 0.003))
+                    power = P0 * (1 + ALPHA_T * (temp - T0)) * (1 + random.gauss(0, 0.002))
+                    temp += (power - m_true * CP * (temp - T_IN)) / C      # dt = 1 s
 
-                    flux = max(0.0, min(1.2, power / 120.0 + random.uniform(-0.01, 0.01)))
-                    temp += (flux - 0.8) * 1.4 + random.uniform(-0.12, 0.12)
-                    pressure = 15.0 + (temp - 300.0) * 0.02 + random.uniform(-0.02, 0.02)
-
-                    flow_var = math.sin(time.time() / 15.0) * 6.0
-                    flow_cur = flow * pump_efficiency + flow_var + random.uniform(-2.0, 2.0)
-                    # flow_cur = flow + flow_var + random.uniform(-2.0, 2.0)
+                    flux = power / P0 * 0.8
+                    pressure = 15.0 + (temp - T0) * 0.02 + random.gauss(0, 0.01)
+                    temp_meas = temp + random.gauss(0, 0.3)
+                    flow_cur = m_true * (1 + random.gauss(0, 0.01))
 
                     payload = {
                         "ts": time.time(),
                         "reactor_id": "SMR-001",
                         "signals": {
-                            "core_outlet_temp_C": round(temp, 2),
+                            "core_outlet_temp_C": round(temp_meas, 2),
                             "primary_pressure_MPa": round(pressure, 3),
                             "primary_flow_kg_s": round(flow_cur, 2),
                             "neutron_flux_proxy": round(flux, 3),
-                            "power_MWth": round(power, 2),
+                            "power_MWth": round(power / 1e6 * (1 + random.gauss(0, 0.005)), 2),
                         },
                         "mode": "live",
                     }

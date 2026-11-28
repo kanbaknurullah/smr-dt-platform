@@ -1,0 +1,6 @@
+scenario,alarmed_samples,share_attributed_to_sensor_residual
+S1_LOFA_slow,187878,0.0
+S2_LOFA_fast,188137,0.0
+S3_LOFA_step,190692,0.0
+S4_subthreshold,179686,0.0
+S7_sensor_drift,186740,0.9999839348827246

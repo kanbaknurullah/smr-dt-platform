@@ -1,0 +1,101 @@
+{
+  "selected": {
+    "RPS trip (T >= 320 degC)": {
+      "cfg": {
+        "fixed_threshold": 320.0
+      },
+      "thr": 320.0,
+      "val_mean_lead_min": 0.34488888888888886,
+      "val_fa": 0.0
+    },
+    "Pre-trip alarm (fixed level)": {
+      "cfg": {},
+      "thr": 315.11687771062117,
+      "val_mean_lead_min": 4.2315000000000005,
+      "val_fa": 0.04666666666666667
+    },
+    "EWMA chart": {
+      "cfg": {
+        "lambda": 0.05
+      },
+      "thr": 29.97923550039913,
+      "val_mean_lead_min": 4.3663333333333325,
+      "val_fa": 0.04666666666666667
+    },
+    "CUSUM chart": {
+      "cfg": {
+        "k": 0.5
+      },
+      "thr": 94583.94756631921,
+      "val_mean_lead_min": 0.0,
+      "val_fa": 0.04666666666666667
+    },
+    "Linear-trend extrapolation (OLS)": {
+      "cfg": {
+        "W": 300,
+        "H": 900
+      },
+      "thr": 9.580841547630515e-10,
+      "val_mean_lead_min": 7.6548333333333325,
+      "val_fa": 0.04666666666666667
+    },
+    "ARIMA(1,1,1)": {
+      "cfg": {
+        "H": 300
+      },
+      "thr": 4.5463122271551565e-69,
+      "val_mean_lead_min": 3.8625,
+      "val_fa": 0.04666666666666667
+    },
+    "BSTS-LLT on temperature (proposed)": {
+      "cfg": {
+        "sigma_trend": 0.0003,
+        "H": 900
+      },
+      "thr": 0.43992669514237026,
+      "val_mean_lead_min": 8.19138888888889,
+      "val_fa": 0.04666666666666667
+    },
+    "BSTS-LLT + DT energy balance (proposed)": {
+      "cfg": {
+        "sigma_trend": 1e-05,
+        "H": 900
+      },
+      "thr": 0.5915537931448543,
+      "val_mean_lead_min": 9.387277777777777,
+      "val_fa": 0.04666666666666667
+    }
+  },
+  "fitted": {
+    "arima": {
+      "phi": -0.002049781220811426,
+      "theta": -0.9775876434078494,
+      "sigma": 0.3062909327604366
+    },
+    "llt_T": {
+      "sigma_obs": 0.28960673542206944,
+      "sigma_level": 0.012306151333184905,
+      "sigma_trend": 3.705848445469931e-06
+    },
+    "llt_flow": {
+      "sigma_obs": 0.009635603091524277,
+      "sigma_level": 0.0004328192248481184,
+      "sigma_trend": 1.4510850894451516e-06
+    }
+  },
+  "cost": {
+    "llt_update_us_per_sample_single_stream": 19.301475695101544,
+    "llt_update_us_per_sample_per_stream_batched_200": 0.23587745979764602
+  },
+  "fa_budget": 0.05,
+  "n_val": 100,
+  "n_test": 200,
+  "plant": {
+    "T0": 304.96003996004,
+    "tau": 87.41258741258741,
+    "m0": 770.0,
+    "T_in": 265.0,
+    "T_trip": 320.0
+  },
+  "runtime_s": 109.8702461719513
+}

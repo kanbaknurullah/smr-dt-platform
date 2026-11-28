@@ -1,0 +1,25 @@
+{
+  "residual_threshold_C": 0.3326966332815005,
+  "selected": {
+    "OC-SVM (raw T, m, P)": {
+      "nu": 0.001,
+      "gamma": 0.5,
+      "val_run_FA": 0.041666666666666664,
+      "val_recall": 0.9678548256583861,
+      "score_threshold": 0.09281501786508652,
+      "n_support_vectors": 42
+    },
+    "OC-SVM (physics features, Eq. 3)": {
+      "nu": 0.001,
+      "gamma": 0.02,
+      "val_run_FA": 0.041666666666666664,
+      "val_recall": 0.976260596307762,
+      "score_threshold": 0.1187319810236236,
+      "n_support_vectors": 12
+    }
+  },
+  "step_s": 5,
+  "persistence": 6,
+  "moving_average_s": 30,
+  "runtime_s": 87.22552704811096
+}

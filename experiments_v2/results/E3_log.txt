@@ -1,0 +1,46 @@
+deployed {
+  rpc: 'http://127.0.0.1:8545',
+  contract: '0xa8D7652ebeBD1C4d1604eF68FACAEF989095aa90',
+  validators: 4,
+  consensus: 'QBFT',
+  block_period_s: 2,
+  besu: '24.10.0',
+  host: 'Apple M2'
+}
+B1 {"n":200,"mean":1985.8394033550005,"sd":181.60680445508547,"min":853.5798330000007,"p50":2055.6675839999807,"p95":2129.1436669999966,"p99":2418.8950409999998,"max":2817.609584}
+B6 {
+  checked: 100,
+  untouched_verified: 100,
+  tampered_detected: 100,
+  tamper: '+0.01 degC on one temperature reading in one row'
+}
+B3 done
+B2 1 1.0 1889 2107
+B2 5 4.7 1286 2169
+B2 10 9.4 1256 2132
+B2 25 23.3 1285 2181
+B2 50 47.0 1473 2406
+B2 100 93.5 1449 2372
+B2 200 187.4 1793 2845
+B4 one down {"n":50,"mean":3242.2110016999954,"sd":1940.6221690688951,"min":474.4359589999076,"p50":2059.519791999948,"p95":6192.362500000047,"p99":6206.302792000002,"max":6206.302792000002}
+B4 {
+  one_down: {
+    confirmed: 50,
+    total_ms: {
+      n: 50,
+      mean: 3242.2110016999954,
+      sd: 1940.6221690688951,
+      min: 474.4359589999076,
+      p50: 2059.519791999948,
+      p95: 6192.362500000047,
+      p99: 6206.302792000002,
+      max: 6206.302792000002
+    }
+  },
+  two_down: { confirmed_within_30s: false },
+  recovery: {
+    pending_tx_confirmed_after_restart: true,
+    seconds_from_restart_to_confirmation: 78.74336554099992
+  }
+}
+saved /Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/experiments_v2/results/E3_besu_qbft.json

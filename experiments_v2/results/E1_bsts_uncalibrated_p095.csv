@@ -1,0 +1,15 @@
+method,scenario,threshold,early_warning_rate,lead_median_min,false_alarm_rate
+BSTS-LLT on temperature (proposed),S1_LOFA_slow,0.95,0.82,2.441666666666667,
+BSTS-LLT on temperature (proposed),S2_LOFA_fast,0.95,1.0,4.683333333333334,
+BSTS-LLT on temperature (proposed),S3_LOFA_step,0.95,1.0,2.1166666666666667,
+BSTS-LLT on temperature (proposed),S4_subthreshold,0.95,,,0.0
+BSTS-LLT on temperature (proposed),S5_load_follow,0.95,,,0.0
+BSTS-LLT on temperature (proposed),S6_nominal,0.95,,,0.0
+BSTS-LLT on temperature (proposed),S7_sensor_drift,0.95,,,0.985
+BSTS-LLT + DT energy balance (proposed),S1_LOFA_slow,0.95,0.0,,
+BSTS-LLT + DT energy balance (proposed),S2_LOFA_fast,0.95,1.0,6.183333333333334,
+BSTS-LLT + DT energy balance (proposed),S3_LOFA_step,0.95,1.0,2.45,
+BSTS-LLT + DT energy balance (proposed),S4_subthreshold,0.95,,,0.0
+BSTS-LLT + DT energy balance (proposed),S5_load_follow,0.95,,,0.0
+BSTS-LLT + DT energy balance (proposed),S6_nominal,0.95,,,0.0
+BSTS-LLT + DT energy balance (proposed),S7_sensor_drift,0.95,,,0.0

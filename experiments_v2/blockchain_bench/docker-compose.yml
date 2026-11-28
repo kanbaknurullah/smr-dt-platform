@@ -1,0 +1,53 @@
+services:
+  node1:
+    image: hyperledger/besu:24.10.0
+    container_name: qbft-node1
+    command: >
+      --data-path=/data --genesis-file=/genesis.json --node-private-key-file=/data/key
+      --rpc-http-enabled --rpc-http-host=0.0.0.0 --rpc-http-port=8545 --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,TXPOOL,WEB3,ADMIN --host-allowlist=*
+      --min-gas-price=0 --p2p-host=172.28.0.11 --p2p-port=30303 --profile=ENTERPRISE
+      --tx-pool-max-size=20000 
+    volumes: ["./genesis.json:/genesis.json:ro", "./data/node1:/data"]
+    ports: ["8545:8545"]
+    networks: { qbft: { ipv4_address: 172.28.0.11 } }
+  node2:
+    image: hyperledger/besu:24.10.0
+    container_name: qbft-node2
+    command: >
+      --data-path=/data --genesis-file=/genesis.json --node-private-key-file=/data/key
+      --rpc-http-enabled --rpc-http-host=0.0.0.0 --rpc-http-port=8545 --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,TXPOOL,WEB3,ADMIN --host-allowlist=*
+      --min-gas-price=0 --p2p-host=172.28.0.12 --p2p-port=30303 --profile=ENTERPRISE
+      --tx-pool-max-size=20000 --bootnodes=enode://02fc5cd708531af8e30261340e5ccfea4ef9032d5485c190a5fc428f880cb1630b3c7fe63564d72cfbe57d0f9f3876ded0aede3e28a49c4cecfbae557ba82a63@172.28.0.11:30303
+    volumes: ["./genesis.json:/genesis.json:ro", "./data/node2:/data"]
+    ports: ["8546:8545"]
+    networks: { qbft: { ipv4_address: 172.28.0.12 } }
+  node3:
+    image: hyperledger/besu:24.10.0
+    container_name: qbft-node3
+    command: >
+      --data-path=/data --genesis-file=/genesis.json --node-private-key-file=/data/key
+      --rpc-http-enabled --rpc-http-host=0.0.0.0 --rpc-http-port=8545 --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,TXPOOL,WEB3,ADMIN --host-allowlist=*
+      --min-gas-price=0 --p2p-host=172.28.0.13 --p2p-port=30303 --profile=ENTERPRISE
+      --tx-pool-max-size=20000 --bootnodes=enode://02fc5cd708531af8e30261340e5ccfea4ef9032d5485c190a5fc428f880cb1630b3c7fe63564d72cfbe57d0f9f3876ded0aede3e28a49c4cecfbae557ba82a63@172.28.0.11:30303
+    volumes: ["./genesis.json:/genesis.json:ro", "./data/node3:/data"]
+    ports: ["8547:8545"]
+    networks: { qbft: { ipv4_address: 172.28.0.13 } }
+  node4:
+    image: hyperledger/besu:24.10.0
+    container_name: qbft-node4
+    command: >
+      --data-path=/data --genesis-file=/genesis.json --node-private-key-file=/data/key
+      --rpc-http-enabled --rpc-http-host=0.0.0.0 --rpc-http-port=8545 --rpc-http-cors-origins=*
+      --rpc-http-api=ETH,NET,QBFT,TXPOOL,WEB3,ADMIN --host-allowlist=*
+      --min-gas-price=0 --p2p-host=172.28.0.14 --p2p-port=30303 --profile=ENTERPRISE
+      --tx-pool-max-size=20000 --bootnodes=enode://02fc5cd708531af8e30261340e5ccfea4ef9032d5485c190a5fc428f880cb1630b3c7fe63564d72cfbe57d0f9f3876ded0aede3e28a49c4cecfbae557ba82a63@172.28.0.11:30303
+    volumes: ["./genesis.json:/genesis.json:ro", "./data/node4:/data"]
+    ports: ["8548:8545"]
+    networks: { qbft: { ipv4_address: 172.28.0.14 } }
+networks:
+  qbft:
+    driver: bridge
+    ipam: { config: [ { subnet: 172.28.0.0/16 } ] }
