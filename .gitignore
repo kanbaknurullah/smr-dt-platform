@@ -5,3 +5,16 @@ backend/.env
 blockchain/.env
 frontend/.env
 simulation/.env
+# Dependencies and build output (installed / generated locally)
+node_modules/
+backend/dist/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local Besu benchmark network (keys and chain data)
+experiments_v2/blockchain_bench/data/
+experiments_v2/blockchain_bench/bench_account.json
+experiments_v2/blockchain_bench/networkFiles/keys/
