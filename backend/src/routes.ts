@@ -1,380 +1,336 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import crypto from "crypto";
-import { batches } from "./storage.js";
+import { batches, telemetryRing } from "./storage.js";
 import { recomputeHash } from "./notarizer.js";
 import { ethers } from "ethers";
-import { getContracts, signer } from "./chain.js";
-import { sendWithQueue, sendWithQueueCompliance } from "./txQueue.js";
+import { getContracts, signer, provider } from "./chain.js";
 import { blockchainMetrics } from "./metricsStore.js";
 
 const r = Router();
 
-function toBytes32(input: string): string {
-  // 1. Ensure it has 0x prefix
-  let hex = input.startsWith("0x") ? input : "0x" + input;
+// ---------------------------------------------------------------------------
+// helpers
+// ---------------------------------------------------------------------------
 
-  // 2. Verify it's valid hex
-  if (!ethers.isHexString(hex)) {
-    throw new Error(`Invalid hex string: ${input}`);
-  }
-
-  // 3. Zero-pad / trim to 32 bytes
-  return ethers.zeroPadValue(hex, 32);
+/** Human-readable id -> bytes32. Short names are stored readably (and can be
+ *  decoded back for display); longer ones are hashed. A 0x-prefixed 32-byte
+ *  hex value is used as is. */
+function toId(input: unknown): string {
+  const s = String(input ?? "").trim();
+  if (!s) throw new HttpError(400, "an identifier is required");
+  if (/^0x[0-9a-fA-F]{64}$/.test(s)) return s;
+  if (ethers.toUtf8Bytes(s).length <= 31) return ethers.encodeBytes32String(s);
+  return ethers.id(s);
 }
 
-r.get("/blockchain", (req, res) => {
+function fromId(b32: string): string {
+  try {
+    return ethers.decodeBytes32String(b32);
+  } catch {
+    return b32;
+  }
+}
+
+class HttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+/** Revert reason or a short message from an ethers error. */
+function reason(err: any): string {
+  return (
+    err?.reason ||
+    err?.info?.error?.message ||
+    err?.shortMessage ||
+    err?.message ||
+    "transaction failed"
+  );
+}
+
+/** Wrap an async handler: JSON errors with a useful message, never an unhandled rejection. */
+const handle =
+  (fn: (req: Request, res: Response) => Promise<any>) =>
+  async (req: Request, res: Response) => {
+    try {
+      await fn(req, res);
+    } catch (err: any) {
+      const status = err instanceof HttpError ? err.status : err?.code === "CALL_EXCEPTION" ? 400 : 500;
+      console.error(`${req.method} ${req.path}:`, reason(err));
+      res.status(status).json({ ok: false, error: reason(err) });
+    }
+  };
+
+/** Send a contract transaction and wait for it to be mined. */
+async function sendTx(p: Promise<ethers.ContractTransactionResponse>) {
+  const tx = await p;
+  const rc = await tx.wait();
+  return { tx: tx.hash, block: rc?.blockNumber };
+}
+
+const operatorAddress = () => signer.getAddress();
+
+// ---------------------------------------------------------------------------
+// telemetry batches and verification
+// ---------------------------------------------------------------------------
+
+r.get("/blockchain", (_req, res) => {
   res.json(blockchainMetrics);
 });
 
-// List batches
 r.get("/batches", (_req, res) => {
   res.json(batches.slice(-50).reverse());
 });
 
-// Verify a batch
-r.get("/verify", (req, res) => {
-  const start = Number(req.query.start);
-  const end = Number(req.query.end);
-  if (!start || !end)
-    return res
-      .status(400)
-      .json({ error: "start/end required (epoch seconds)" });
-  const h = recomputeHash(start, end);
-  const b = batches.find((b) => b.start === start && b.end === end);
-  if (!b) return res.status(404).json({ error: "batch not found" });
-  res.json({
-    computed: h,
-    stored: b.hash,
-    match: h === b.hash,
-    txId: b.txId,
-  });
-});
+/** Recompute a batch digest from the archive and compare it with the local
+ *  record and with the digest stored on-chain. */
+r.get(
+  "/verify",
+  handle(async (req, res) => {
+    const start = Number(req.query.start);
+    const end = Number(req.query.end);
+    if (!start || !end) throw new HttpError(400, "start/end required (epoch seconds)");
+    const b = batches.find((x) => x.start === start && x.end === end);
+    if (!b) throw new HttpError(404, "batch not found");
+    const computed = recomputeHash(b.firstTs ?? start, b.lastTs ?? end);
+    const { notary } = getContracts();
+    const key = ethers.solidityPackedKeccak256(["string", "uint64", "uint64"], ["SMR-001", start, end]);
+    const onchain = await notary.batches(key);
+    const onchainHash = String(onchain.hash).replace(/^0x/, "");
+    res.json({
+      computed,
+      stored: b.hash,
+      onchain: onchainHash,
+      match: computed === b.hash && computed === onchainHash,
+      txId: b.txId,
+    });
+  })
+);
 
-r.post("/identity/grant", async (req, res) => {
-  const { address, role } = req.body; // 1..4
-  const { id } = getContracts();
-  const tx = await id.grant(address, role);
-  await tx.wait();
-  res.json({ ok: true, tx: tx.hash });
-});
+r.get(
+  "/accounts",
+  handle(async (_req, res) => {
+    res.json({ operator: await operatorAddress() });
+  })
+);
 
-r.post("/startup", async (_req, res) => {
-  // simple boot hash = last 100 log lines (or anything deterministic)
-  const bootHash = crypto
-    .createHash("sha256")
-    .update(Date.now().toString())
-    .digest("hex");
-  const { start } = getContracts();
-  const tx = await start.record("0x" + bootHash);
-  await tx.wait();
-  res.json({ ok: true, bootHash: "0x" + bootHash, tx: tx.hash });
-});
+r.post(
+  "/identity/grant",
+  handle(async (req, res) => {
+    const { address, role } = req.body; // role 1..4
+    if (!ethers.isAddress(address)) throw new HttpError(400, "invalid address");
+    const { id } = getContracts();
+    res.json({ ok: true, ...(await sendTx(id.grant(address, Number(role)))) });
+  })
+);
 
-// consensus gate (mock): require M-of-N local signatures before “control” allowed
-let approvals: Record<string, Set<string>> = {};
-r.post("/consensus/approve", (req, res) => {
-  const { action, approver } = req.body;
-  if (!approvals[action]) approvals[action] = new Set();
-  approvals[action].add(approver);
-  res.json({ ok: true, approvals: Array.from(approvals[action]) });
-});
+r.post(
+  "/startup",
+  handle(async (_req, res) => {
+    const bootHash = "0x" + crypto.createHash("sha256").update(Date.now().toString()).digest("hex");
+    const { start } = getContracts();
+    res.json({ ok: true, bootHash, ...(await sendTx(start.record(bootHash))) });
+  })
+);
 
-r.get("/consensus/ready", (req, res) => {
-  const { action, m } = req.query as any;
-  const count = approvals[action]?.size || 0;
-  res.json({ ok: count >= Number(m || 2), count });
-});
+// ---------------------------------------------------------------------------
+// compliance: rules evaluated on the records of a notarised batch
+// ---------------------------------------------------------------------------
 
-r.post("/compliance/run", async (req, res) => {
-  const { batchHash, stats } = req.body; // stats computed server-side or sent by UI
-  const { comp } = getContracts();
-  let nonce = await signer.getNonce("pending");
+const LIMITS = { tripTempC: 320, maxPressureMPa: 15.5, minFlowKgS: 0.85 * 770 };
 
-  let key: string;
-  try {
-    key = toBytes32(batchHash);
-  } catch (e: any) {
-    return res.status(400).json({ error: e.message });
-  }
-
-  // rule examples (toy):
-  const rules = [
-    {
-      rule: "ISO19443:temp_within_limits",
-      pass: stats.maxTempC <= 600,
-      note: `max ${stats.maxTempC}`,
-    },
-    {
-      rule: "NQA1:pressure_within_limits",
-      pass: stats.maxPressureMPa <= 16,
-      note: `max ${stats.maxPressureMPa}`,
-    },
-  ];
-  const txHashes: string[] = [];
-  function slowEach(array, interval, callback) {
-    if (!array.length) return;
-    var i = 0;
-    next();
-    function next() {
-      if (callback(array[i], i) !== false) {
-        if (++i < array.length) {
-          setTimeout(next, interval);
-        }
-      }
+r.post(
+  "/compliance/run",
+  handle(async (req, res) => {
+    const b = req.body?.batchKey
+      ? batches.find((x) => x.key === req.body.batchKey)
+      : batches.filter((x) => x.txId).slice(-1)[0];
+    if (!b) throw new HttpError(404, "no notarised batch yet; wait a few seconds");
+    const rows = telemetryRing.filter((t) => t.ts >= (b.firstTs ?? b.start) && t.ts <= (b.lastTs ?? b.end));
+    if (!rows.length) throw new HttpError(409, "batch records are no longer in the archive");
+    const maxT = Math.max(...rows.map((t) => t.signals.core_outlet_temp_C));
+    const maxP = Math.max(...rows.map((t) => t.signals.primary_pressure_MPa));
+    const minF = Math.min(...rows.map((t) => t.signals.primary_flow_kg_s));
+    const rules = [
+      { rule: "TEMP_BELOW_TRIP", pass: maxT < LIMITS.tripTempC, note: `max outlet temp ${maxT.toFixed(2)} C (limit ${LIMITS.tripTempC})` },
+      { rule: "PRESSURE_IN_BAND", pass: maxP <= LIMITS.maxPressureMPa, note: `max pressure ${maxP.toFixed(3)} MPa (limit ${LIMITS.maxPressureMPa})` },
+      { rule: "FLOW_ABOVE_MIN", pass: minF >= LIMITS.minFlowKgS, note: `min flow ${minF.toFixed(1)} kg/s (limit ${LIMITS.minFlowKgS.toFixed(1)})` },
+    ];
+    const key = "0x" + b.hash;
+    const { comp } = getContracts();
+    const results = [];
+    for (const rr of rules) {
+      results.push({ ...rr, ...(await sendTx(comp.record(key, rr.rule, rr.pass, rr.note))) });
     }
-  }
-  try {
-    // 🚀 Use populateTransaction + sendWithQueue for each rule
-    slowEach(rules, 1000, async function (element) {
-      const unsignedTx = await comp.record.populateTransaction(
-        key,
-        element.rule,
-        element.pass,
-        element.note,
-      );
-      const tx = await sendWithQueueCompliance(unsignedTx); // assign fresh nonce each time
-      await tx.wait();
-      txHashes.push(tx.hash);
-    });
-    // for (const rr of rules) {
-    //   const unsignedTx = await comp.record.populateTransaction(
-    //     key,
-    //     rr.rule,
-    //     rr.pass,
-    //     rr.note
-    //   );
-    //   const tx = await sendWithQueueCompliance(unsignedTx); // assign fresh nonce each time
-    //   await tx.wait();
-    //   txHashes.push(tx.hash);
-    // }
+    res.json({ ok: true, batch: { key: b.key, hash: b.hash, rows: rows.length, tx: b.txId }, results });
+  })
+);
 
-    res.json({ ok: true, txHashes, rules });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // for (const rr of rules) {
-  //   const tx = await comp.record(key, rr.rule, rr.pass, rr.note);
-  //   await tx.wait();
-  //   txHashes.push(tx.hash);
-  //   nonce++;
-  // }
-  // res.json({ ok: true, txHashes, rules });
-});
+r.get(
+  "/compliance/:hash",
+  handle(async (req, res) => {
+    const { comp } = getContracts();
+    const h = String(req.params.hash);
+    const findings = await comp.getFindings(h.startsWith("0x") ? h : "0x" + h);
+    res.json(findings.map((f: any) => ({ ts: Number(f.ts), rule: f.rule, pass: f.pass, note: f.note })));
+  })
+);
 
-r.post("/grid/propose", async (req, res) => {
-  const { plantId, mw } = req.body; // plantId hex32, mw int
-  const { grid } = getContracts();
-  try {
-    const data = grid.interface.encodeFunctionData("propose", [
-      toBytes32(plantId),
-      mw,
+// ---------------------------------------------------------------------------
+// grid coordination: propose -> finalize
+// ---------------------------------------------------------------------------
+
+r.post(
+  "/grid/propose",
+  handle(async (req, res) => {
+    const { plantId, mw } = req.body;
+    const { grid } = getContracts();
+    res.json({ ok: true, ...(await sendTx(grid.propose(toId(plantId), Math.round(Number(mw))))) });
+  })
+);
+
+r.post(
+  "/grid/finalize",
+  handle(async (req, res) => {
+    const { plantId, mw } = req.body;
+    const { grid } = getContracts();
+    res.json({ ok: true, ...(await sendTx(grid.finalize(toId(plantId), Math.round(Number(mw))))) });
+  })
+);
+
+r.get(
+  "/grid/:plantId",
+  handle(async (req, res) => {
+    const { grid } = getContracts();
+    const id = toId(req.params.plantId);
+    const [proposal, open, final] = await Promise.all([
+      grid.latestProposal(id),
+      grid.hasOpenProposal(id),
+      grid.finalSetpoints(id),
     ]);
-    const tx = await sendWithQueue({
-      to: grid.target,
-      data,
-    });
-    await tx.wait();
-    res.json({ ok: true, tx: tx.hash });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // let key: string;
-  // try {
-  //   key = toBytes32(plantId);
-  // } catch (e: any) {
-  //   return res.status(400).json({ error: e.message });
-  // }
-  // const tx = await grid.propose(key, mw);
-  // await tx.wait();
-  // res.json({ ok: true, tx: tx.hash });
-});
-r.post("/grid/finalize", async (req, res) => {
-  const { plantId, mw } = req.body;
-  const { grid } = getContracts();
-  try {
-    // encode function call manually
-    const data = grid.interface.encodeFunctionData("finalize", [
-      toBytes32(plantId),
-      mw,
-    ]);
+    res.json({ plantId: req.params.plantId, openProposal: open ? Number(proposal) : null, finalSetpoint: Number(final) });
+  })
+);
 
-    const tx = await sendWithQueue({
-      to: grid.target, // or grid.address if using ethers v5
-      data,
-    });
+// ---------------------------------------------------------------------------
+// supply chain: approve supplier -> register part -> install part
+// ---------------------------------------------------------------------------
 
-    await tx.wait();
-    res.json({ ok: true, tx: tx.hash });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // let key: string;
-  // try {
-  //   key = toBytes32(plantId);
-  // } catch (e: any) {
-  //   return res.status(400).json({ error: e.message });
-  // }
-  // const tx = await grid.finalize(key, mw);
-  // await tx.wait();
-  // res.json({ ok: true, tx: tx.hash });
-});
-r.post("/supplier/approve", async (req, res) => {
-  const { supplier, ok } = req.body;
-  const { sup } = getContracts();
-  try {
-    // encode function call manually
-    const data = sup.interface.encodeFunctionData("approve", [
-      toBytes32(supplier),
-      ok,
-    ]);
+r.post(
+  "/supplier/approve",
+  handle(async (req, res) => {
+    const supplier = req.body?.supplier || (await operatorAddress());
+    if (!ethers.isAddress(supplier)) throw new HttpError(400, "invalid supplier address");
+    const ok = req.body?.ok !== false;
+    const { sup } = getContracts();
+    res.json({ ok: true, supplier, approved: ok, ...(await sendTx(sup.setSupplier(supplier, ok))) });
+  })
+);
 
-    const tx = await sendWithQueue({
-      to: sup.target, // or grid.address if using ethers v5
-      data,
-    });
+r.get(
+  "/supplier/:address",
+  handle(async (req, res) => {
+    if (!ethers.isAddress(req.params.address)) throw new HttpError(400, "invalid address");
+    const { sup } = getContracts();
+    res.json({ supplier: req.params.address, approved: await sup.approved(req.params.address) });
+  })
+);
 
-    await tx.wait();
-    res.json({ ok: true, tx: tx.hash });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // const tx = await sup.setSupplier(supplier, ok);
-  // await tx.wait();
-  // res.json({ ok: true, tx: tx.hash });
-});
+// Parts are registered by the backend's account, which acts as the supplier in
+// this single-account demo; it must therefore be approved first.
+r.post(
+  "/part/register",
+  handle(async (req, res) => {
+    const { partId, spec } = req.body;
+    if (!spec) throw new HttpError(400, "a specification is required");
+    const { part } = getContracts();
+    res.json({ ok: true, ...(await sendTx(part.register(toId(partId), ethers.id(String(spec))))) });
+  })
+);
 
-r.post("/part/register", async (req, res) => {
-  const { partIdHex, specHashHex } = req.body; // 0x...
-  const { part } = getContracts();
-  try {
-    // encode function call manually
-    const data = part.interface.encodeFunctionData("register", [
-      toBytes32(partIdHex),
-      specHashHex,
-    ]);
+r.post(
+  "/part/install",
+  handle(async (req, res) => {
+    const { partId, assetId, spec } = req.body;
+    if (!spec) throw new HttpError(400, "the specification to check against is required");
+    const { part } = getContracts();
+    res.json({ ok: true, ...(await sendTx(part.install(toId(partId), toId(assetId), ethers.id(String(spec))))) });
+  })
+);
 
-    const tx = await sendWithQueue({
-      to: part.target, // or grid.address if using ethers v5
-      data,
-    });
+r.get(
+  "/parts",
+  handle(async (_req, res) => {
+    const { part } = getContracts();
+    const regs = await part.queryFilter(part.filters.PartRegistered(), 0);
+    const inst = await part.queryFilter(part.filters.PartInstalled(), 0);
+    const installedAt = new Map(inst.map((e: any) => [e.args.partId, fromId(e.args.atAsset)]));
+    res.json(
+      regs.map((e: any) => ({
+        partId: fromId(e.args.partId),
+        supplier: e.args.supplier,
+        installed: installedAt.has(e.args.partId),
+        asset: installedAt.get(e.args.partId) ?? null,
+      }))
+    );
+  })
+);
 
-    await tx.wait();
-    res.json({ ok: true, tx: tx.hash });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // let key: string;
-  // try {
-  //   key = toBytes32(partIdHex);
-  // } catch (e: any) {
-  //   return res.status(400).json({ error: e.message });
-  // }
-  // const tx = await part.register(key, toBytes32(specHashHex));
-  // await tx.wait();
-  // res.json({ ok: true, tx: tx.hash });
-});
+// ---------------------------------------------------------------------------
+// radioactive-waste custody
+// ---------------------------------------------------------------------------
 
-r.post("/part/install", async (req, res) => {
-  const { partIdHex, assetIdHex, providedSpecHashHex } = req.body;
-  const { part } = getContracts();
-  try {
-    // encode function call manually
-    const data = part.interface.encodeFunctionData("install", [
-      toBytes32(partIdHex),
-      assetIdHex,
-    ]);
+const WASTE_STATES = ["Created", "Stored", "InTransit", "AtProcessor", "Disposed"];
 
-    const tx = await sendWithQueue({
-      to: part.target, // or grid.address if using ethers v5
-      data,
-    });
+r.post(
+  "/waste/create",
+  handle(async (req, res) => {
+    const { id, meta } = req.body;
+    const { waste } = getContracts();
+    res.json({ ok: true, ...(await sendTx(waste.create(toId(id), String(meta ?? "")))) });
+  })
+);
 
-    await tx.wait();
-    res.json({ ok: true, tx: tx.hash });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // let key: string;
-  // try {
-  //   key = toBytes32(partIdHex);
-  // } catch (e: any) {
-  //   return res.status(400).json({ error: e.message });
-  // }
-  // const tx = await part.install(
-  //   key,
-  //   toBytes32(assetIdHex),
-  //   toBytes32(providedSpecHashHex)
-  // );
-  // await tx.wait();
-  // res.json({ ok: true, tx: tx.hash });
-});
+r.post(
+  "/waste/state",
+  handle(async (req, res) => {
+    const { id, state } = req.body; // 1..4
+    const st = Number(state);
+    if (!(st >= 0 && st < WASTE_STATES.length)) throw new HttpError(400, "invalid state");
+    const { waste } = getContracts();
+    res.json({ ok: true, state: WASTE_STATES[st], ...(await sendTx(waste.setState(toId(id), st))) });
+  })
+);
 
-r.post("/waste/create", async (req, res) => {
-  const { idHex, meta } = req.body;
-  const { waste } = getContracts();
-  try {
-    // encode function call manually
-    const data = waste.interface.encodeFunctionData("create", [
-      toBytes32(idHex),
-      meta,
-    ]);
+r.get(
+  "/waste",
+  handle(async (_req, res) => {
+    const { waste } = getContracts();
+    const n = Number(await waste.count());
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const id = await waste.ids(i);
+      const w = await waste.wastes(id);
+      out.push({ id: fromId(id), meta: w.meta, state: WASTE_STATES[Number(w.state)], stateIndex: Number(w.state) });
+    }
+    res.json(out);
+  })
+);
 
-    const tx = await sendWithQueue({
-      to: waste.target, // or grid.address if using ethers v5
-      data,
-    });
+// ---------------------------------------------------------------------------
+// on-chain envelope breaches (AnomalyGuardian)
+// ---------------------------------------------------------------------------
 
-    await tx.wait();
-    res.json({ ok: true, tx: tx.hash });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // try {
-  //   const nonce = await signer.getNonce("pending"); // fetch fresh
-  //   const tx = await waste.create(toBytes32(idHex), meta, { nonce });
-  //   await tx.wait();
-  //   res.json({ ok: true, tx: tx.hash });
-  // } catch (err: any) {
-  //   console.error(err);
-  //   res.status(500).json({ error: err.shortMessage || err.message });
-  // }
-
-  // const tx = await waste.create(toBytes32(idHex), meta);
-  // await tx.wait();
-  // res.json({ ok: true, tx: tx.hash });
-});
-
-r.post("/waste/state", async (req, res) => {
-  const { idHex, state } = req.body; // 0..4
-  const { waste } = getContracts();
-  try {
-    // encode function call manually
-    const data = waste.interface.encodeFunctionData("state", [
-      toBytes32(idHex),
-      state,
-    ]);
-
-    const tx = await sendWithQueue({
-      to: waste.target, // or grid.address if using ethers v5
-      data,
-    });
-
-    await tx.wait();
-    res.json({ ok: true, tx: tx.hash });
-  } catch (err: any) {
-    console.error(err);
-    res.status(500).json({ error: err.shortMessage || err.message });
-  }
-  // const tx = await waste.setState(toBytes32(idHex), state);
-  // await tx.wait();
-  // res.json({ ok: true, tx: tx.hash });
-});
+r.get(
+  "/guardian/breaches",
+  handle(async (_req, res) => {
+    const { guard } = getContracts();
+    const latest = await provider.getBlockNumber();
+    const ev = await guard.queryFilter(guard.filters.ThresholdBreached(), Math.max(0, latest - 5000));
+    res.json(
+      ev.slice(-20).reverse().map((e: any) => ({ metric: e.args.metric, value: Number(e.args.value), ts: Number(e.args.ts), block: e.blockNumber }))
+    );
+  })
+);
 
 export default r;

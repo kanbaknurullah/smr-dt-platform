@@ -74,8 +74,8 @@
       ]
     },
     "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/GridCoordinator.sol": {
-      "lastModificationDate": 1755935525960,
-      "contentHash": "b313d2571fd196b1b375bf10941ecdf5",
+      "lastModificationDate": 1795854545431,
+      "contentHash": "c4b7ca56934f52290658f29dcd6d4e62",
       "sourceName": "contracts/GridCoordinator.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -291,8 +291,8 @@
       ]
     },
     "/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/blockchain/contracts/WasteRegistry.sol": {
-      "lastModificationDate": 1755935556525,
-      "contentHash": "2e6b8ae5f4332b1fbba2d042fa6ce3dd",
+      "lastModificationDate": 1795854545383,
+      "contentHash": "40c56966cfbe5ddb1366954cc803ce81",
       "sourceName": "contracts/WasteRegistry.sol",
       "solcConfig": {
         "version": "0.8.24",

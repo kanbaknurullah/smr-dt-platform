@@ -1,24 +1,51 @@
-import React, { useState } from "react";
-export default function Grid(){
-  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
-  const [plantId, setPlantId] = useState("0x" + "736d72".padEnd(64,"0")); // "smr" demo id
-  const [mw, setMw] = useState("150");
+import React, { useEffect, useState } from "react";
+import { apiGet, apiPost, ApiResult } from "../lib/api";
+import ActionStatus from "../components/ActionStatus";
 
-  const call = (p:string, body:any)=>fetch(`${base}${p}`,{
-    method:"POST", headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
-  }).then(r=>r.json());
+export default function Grid() {
+  const [plantId, setPlantId] = useState("SMR-001");
+  const [mw, setMw] = useState("150");
+  const [status, setStatus] = useState<{ openProposal: number | null; finalSetpoint: number } | null>(null);
+  const [result, setResult] = useState<{ label: string; r: ApiResult } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const refresh = async (id = plantId) => {
+    const r = await apiGet(`/api/grid/${encodeURIComponent(id)}`);
+    setStatus(r.ok ? { openProposal: r.openProposal, finalSetpoint: r.finalSetpoint } : null);
+  };
+  useEffect(() => { refresh(); }, []);
+
+  const act = async (label: string, path: string) => {
+    setBusy(true);
+    const r = await apiPost(path, { plantId, mw: Number(mw) });
+    setBusy(false);
+    setResult({ label, r });
+    refresh();
+  };
 
   return (
-    <div className="bg-white border rounded p-3 space-y-2">
-      <p className="font-semibold">Grid Coordinator</p>
-      <input className="border px-2 py-1 w-full" value={plantId} onChange={e=>setPlantId(e.target.value)} />
-      <input className="border px-2 py-1 w-full" value={mw} onChange={e=>setMw(e.target.value)} />
-      <div className="flex gap-2">
-        <button className="bg-blue-600 text-white px-3 py-1 rounded"
-          onClick={()=>call("/api/grid/propose",{ plantId, mw: Number(mw) })}>Propose</button>
-        <button className="bg-green-600 text-white px-3 py-1 rounded"
-          onClick={()=>call("/api/grid/finalize",{ plantId, mw: Number(mw) })}>Finalize</button>
+    <div className="space-y-3">
+      <div className="bg-white border rounded p-3 space-y-2">
+        <p className="font-semibold">Grid coordinator — power set-point</p>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs">Plant<input className="border px-2 py-1 w-full text-sm" value={plantId}
+            onChange={(e) => setPlantId(e.target.value)} onBlur={() => refresh()} /></label>
+          <label className="text-xs">Set-point (MWe)<input className="border px-2 py-1 w-full text-sm" type="number" min={0} value={mw}
+            onChange={(e) => setMw(e.target.value)} /></label>
+        </div>
+        <div className="flex gap-2">
+          <button className="bg-blue-600 text-white px-3 py-1 rounded disabled:opacity-50" disabled={busy}
+            onClick={() => act(`Proposed ${mw} MWe for ${plantId}`, "/api/grid/propose")}>Propose</button>
+          <button className="bg-green-600 text-white px-3 py-1 rounded disabled:opacity-50" disabled={busy}
+            onClick={() => act(`Finalised ${mw} MWe for ${plantId}`, "/api/grid/finalize")}>Finalize</button>
+        </div>
+        <p className="text-xs text-slate-600">A set-point must be proposed before the same value can be finalised.</p>
+        <ActionStatus label={result?.label} result={result?.r ?? null} busy={busy} />
+      </div>
+      <div className="bg-white border rounded p-3 text-sm">
+        <p className="font-semibold mb-1">On-chain state for {plantId}</p>
+        <p>Open proposal: <b>{status?.openProposal ?? "none"}{status?.openProposal != null ? " MWe" : ""}</b></p>
+        <p>Final set-point: <b>{status ? `${status.finalSetpoint} MWe` : "–"}</b></p>
       </div>
     </div>
   );

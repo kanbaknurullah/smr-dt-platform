@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { API_BASE, apiGet } from "../lib/api";
 
 type Batch = {
   key: string;
@@ -11,7 +12,18 @@ type Batch = {
 
 export default function Blockchain() {
   const [batches, setBatches] = useState<Batch[]>([]);
-  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
+  const [verified, setVerified] = useState<Record<string, string>>({});
+
+  // recompute the digest from the archive and compare with the local record and the on-chain digest
+  const verify = async (b: Batch) => {
+    setVerified((v) => ({ ...v, [b.key]: "checking…" }));
+    const r = await apiGet(`/api/verify?start=${b.start}&end=${b.end}`);
+    setVerified((v) => ({
+      ...v,
+      [b.key]: !r.ok ? `error: ${r.error}` : r.match ? "✔ matches on-chain" : "✖ mismatch",
+    }));
+  };
+  const base = API_BASE;
   // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
   const demo = import.meta.env.VITE_DEMO_MODE === "true";
 
@@ -46,7 +58,8 @@ export default function Blockchain() {
                   <th className="pr-4">End</th>
                   <th className="pr-4">Rows</th>
                   <th className="pr-4">Hash</th>
-                  <th>Tx</th>
+                  <th className="pr-4">Tx</th>
+                  <th>Integrity</th>
                 </tr>
               </thead>
               <tbody>
@@ -62,8 +75,15 @@ export default function Blockchain() {
                     <td className="pr-4 font-mono text-xs">
                       {b.hash.slice(0, 18)}…
                     </td>
-                    <td className="font-mono text-xs">
-                      {b.txId?.slice(0, 12) ?? "-"}
+                    <td className="pr-4 font-mono text-xs">
+                      {b.txId?.slice(0, 12) ?? "pending"}
+                    </td>
+                    <td className="text-xs">
+                      {verified[b.key] ?? (
+                        <button className="border rounded px-2 py-0.5" disabled={!b.txId} onClick={() => verify(b)}>
+                          Verify
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

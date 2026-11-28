@@ -25,24 +25,28 @@ import type {
 
 export interface WasteRegistryInterface extends Interface {
   getFunction(
-    nameOrSignature: "create" | "setState" | "wastes"
+    nameOrSignature: "count" | "create" | "ids" | "setState" | "wastes"
   ): FunctionFragment;
 
   getEvent(
     nameOrSignatureOrTopic: "StateChanged" | "WasteCreated"
   ): EventFragment;
 
+  encodeFunctionData(functionFragment: "count", values?: undefined): string;
   encodeFunctionData(
     functionFragment: "create",
     values: [BytesLike, string]
   ): string;
+  encodeFunctionData(functionFragment: "ids", values: [BigNumberish]): string;
   encodeFunctionData(
     functionFragment: "setState",
     values: [BytesLike, BigNumberish]
   ): string;
   encodeFunctionData(functionFragment: "wastes", values: [BytesLike]): string;
 
+  decodeFunctionResult(functionFragment: "count", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "create", data: BytesLike): Result;
+  decodeFunctionResult(functionFragment: "ids", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "setState", data: BytesLike): Result;
   decodeFunctionResult(functionFragment: "wastes", data: BytesLike): Result;
 }
@@ -135,11 +139,15 @@ export interface WasteRegistry extends BaseContract {
     event?: TCEvent
   ): Promise<this>;
 
+  count: TypedContractMethod<[], [bigint], "view">;
+
   create: TypedContractMethod<
     [id: BytesLike, meta: string],
     [void],
     "nonpayable"
   >;
+
+  ids: TypedContractMethod<[arg0: BigNumberish], [string], "view">;
 
   setState: TypedContractMethod<
     [id: BytesLike, st: BigNumberish],
@@ -158,8 +166,14 @@ export interface WasteRegistry extends BaseContract {
   ): T;
 
   getFunction(
+    nameOrSignature: "count"
+  ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
     nameOrSignature: "create"
   ): TypedContractMethod<[id: BytesLike, meta: string], [void], "nonpayable">;
+  getFunction(
+    nameOrSignature: "ids"
+  ): TypedContractMethod<[arg0: BigNumberish], [string], "view">;
   getFunction(
     nameOrSignature: "setState"
   ): TypedContractMethod<

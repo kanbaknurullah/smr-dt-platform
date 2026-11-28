@@ -6,7 +6,7 @@ export function Tabs({ tabs, active, onChange }:{
   onChange: (t:string)=>void;
 }) {
   return (
-    <div className="flex gap-2 mb-4">
+    <div className="flex flex-wrap gap-2 mb-4">
       {tabs.map(t => (
         <button key={t}
           onClick={()=>onChange(t)}

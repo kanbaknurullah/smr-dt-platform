@@ -28,6 +28,7 @@ export interface GridCoordinatorInterface extends Interface {
     nameOrSignature:
       | "finalSetpoints"
       | "finalize"
+      | "hasOpenProposal"
       | "latestProposal"
       | "propose"
   ): FunctionFragment;
@@ -45,6 +46,10 @@ export interface GridCoordinatorInterface extends Interface {
     values: [BytesLike, BigNumberish]
   ): string;
   encodeFunctionData(
+    functionFragment: "hasOpenProposal",
+    values: [BytesLike]
+  ): string;
+  encodeFunctionData(
     functionFragment: "latestProposal",
     values: [BytesLike]
   ): string;
@@ -58,6 +63,10 @@ export interface GridCoordinatorInterface extends Interface {
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "finalize", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "hasOpenProposal",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(
     functionFragment: "latestProposal",
     data: BytesLike
@@ -159,6 +168,8 @@ export interface GridCoordinator extends BaseContract {
     "nonpayable"
   >;
 
+  hasOpenProposal: TypedContractMethod<[arg0: BytesLike], [boolean], "view">;
+
   latestProposal: TypedContractMethod<[arg0: BytesLike], [bigint], "view">;
 
   propose: TypedContractMethod<
@@ -181,6 +192,9 @@ export interface GridCoordinator extends BaseContract {
     [void],
     "nonpayable"
   >;
+  getFunction(
+    nameOrSignature: "hasOpenProposal"
+  ): TypedContractMethod<[arg0: BytesLike], [boolean], "view">;
   getFunction(
     nameOrSignature: "latestProposal"
   ): TypedContractMethod<[arg0: BytesLike], [bigint], "view">;

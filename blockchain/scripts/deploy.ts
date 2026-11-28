@@ -10,7 +10,9 @@ async function main(){
   const Startup = await ethers.deployContract("StartupLog");
   await Startup.waitForDeployment();
 
-  const Guardian = await ethers.deployContract("AnomalyGuardian", [600, 16, 1_000_000]); // demo limits
+  // envelope checked on-chain for every sample (integers: degC, MPa, flux proxy)
+  // 320 degC = high outlet-temperature trip set-point used throughout the paper
+  const Guardian = await ethers.deployContract("AnomalyGuardian", [320, 16, 1]);
   await Guardian.waitForDeployment();
 
   const Compliance = await ethers.deployContract("ComplianceRegistry");

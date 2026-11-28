@@ -16,7 +16,11 @@ M0 = 770.0        # kg/s
 T_IN = 265.0      # degC
 ALPHA_T = -3.5e-4 # 1/K
 T0 = T_IN + P0 / (M0 * CP)   # ~305 degC
-CYCLE_S, ONSET_S, RAMP_S, F_END = 7200, 1200, 3600, 0.65
+# Cycle timing can be shortened for demos, e.g. SIM_CYCLE_S=1200 SIM_ONSET_S=120 SIM_RAMP_S=600
+CYCLE_S = int(os.getenv("SIM_CYCLE_S", "7200"))
+ONSET_S = int(os.getenv("SIM_ONSET_S", "1200"))
+RAMP_S = int(os.getenv("SIM_RAMP_S", "3600"))
+F_END = float(os.getenv("SIM_FLOW_END", "0.65"))
 
 temp = T0
 power = P0

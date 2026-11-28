@@ -22,32 +22,55 @@ dotenv.config();
 
 const rpc = process.env.CHAIN_RPC || "http://127.0.0.1:8545";
 const priv = process.env.PRIVATE_KEY; // use hh account[0]
-export const provider = new ethers.JsonRpcProvider(rpc);
-let baseSigner: ethers.Wallet | ethers.Signer;
-if (priv) {
-  baseSigner = new ethers.Wallet(priv, provider);
-} else {
-  baseSigner = (provider as any).getSigner?.();
+// cacheTimeout -1: never serve a cached response. ethers caches identical requests
+// for 250 ms by default, which returns stale nonces and stale revert checks when
+// transactions are sent back to back.
+export const provider = new ethers.JsonRpcProvider(rpc, undefined, { cacheTimeout: -1 });
+if (!priv) {
+  throw new Error("PRIVATE_KEY is not set: the backend needs an account to send transactions (see README).");
 }
-// Wrap signer so tx always uses fresh "pending" nonce
-// export const signer: ethers.Signer = {
-//   ...baseSigner,
-//   async sendTransaction(tx: ethers.TransactionRequest) {
-//     const nonce = await baseSigner.getNonce("pending");
-//     return baseSigner.sendTransaction({ ...tx, nonce });
-//   },
-// } as ethers.Signer;
 
-export const signer: ethers.Signer = {
-  ...baseSigner,
-  getNonce: (blockTag?: any) => (baseSigner as any).getNonce(blockTag),
-  async sendTransaction(tx: ethers.TransactionRequest) {
-    const nonce = await (baseSigner as any).getNonce("pending");
-    return baseSigner.sendTransaction({ ...tx, nonce });
-  },
-} as ethers.Signer;
+/**
+ * Single signer for every transaction sent from this account (anomaly checks,
+ * batch notarisation, registry calls). Transactions are sent one at a time and
+ * each takes the node's current pending nonce, so concurrent senders cannot
+ * collide ("nonce too low") and a transaction that reverts during gas
+ * estimation does not consume a nonce (which ethers' NonceManager does).
+ */
+class SerialSigner extends ethers.AbstractSigner {
+  private queue: Promise<unknown> = Promise.resolve();
+  private next = 0; // next nonce this signer will use (guards against a lagging node count)
+  constructor(private readonly inner: ethers.Wallet) {
+    super(inner.provider);
+  }
+  getAddress() {
+    return this.inner.getAddress();
+  }
+  connect(p: ethers.Provider | null) {
+    return new SerialSigner(this.inner.connect(p));
+  }
+  signTransaction(tx: ethers.TransactionRequest) {
+    return this.inner.signTransaction(tx);
+  }
+  signMessage(m: string | Uint8Array) {
+    return this.inner.signMessage(m);
+  }
+  signTypedData(d: ethers.TypedDataDomain, t: Record<string, ethers.TypedDataField[]>, v: Record<string, any>) {
+    return this.inner.signTypedData(d, t, v);
+  }
+  sendTransaction(tx: ethers.TransactionRequest): Promise<ethers.TransactionResponse> {
+    const run = this.queue.then(async () => {
+      const nonce = Math.max(await this.inner.getNonce("pending"), this.next);
+      const resp = await this.inner.sendTransaction({ ...tx, nonce });
+      this.next = nonce + 1; // only advanced once the transaction was accepted
+      return resp;
+    });
+    this.queue = run.catch(() => undefined); // a failed send must not block the queue
+    return run;
+  }
+}
 
-// export const signer = priv ? new ethers.Wallet(priv, provider) : (provider as any).getSigner?.();
+export const signer: ethers.Signer = new SerialSigner(new ethers.Wallet(priv, provider));
 
 function at(abi: any, addr: string) {
   return new ethers.Contract(addr, abi, signer);

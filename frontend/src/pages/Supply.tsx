@@ -1,43 +1,104 @@
-import React, { useState } from "react";
-import { Buffer } from "buffer";
-const hex = (s:string)=>"0x"+Buffer.from(s).toString("hex").padEnd(64,"0");
+import React, { useEffect, useState } from "react";
+import { apiGet, apiPost, ApiResult } from "../lib/api";
+import ActionStatus from "../components/ActionStatus";
 
-export default function Supply(){
-  const base = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-  // const base = "https://smr-dt-backend-78914853431.us-central1.run.app";
+type Part = { partId: string; supplier: string; installed: boolean; asset: string | null };
+
+export default function Supply() {
+  const [operator, setOperator] = useState("");
   const [supplier, setSupplier] = useState("");
+  const [approved, setApproved] = useState<boolean | null>(null);
   const [partId, setPartId] = useState("pump-A1");
-  const [spec, setSpec] = useState("SPECv1");
+  const [spec, setSpec] = useState("RCP impeller rev.3");
   const [asset, setAsset] = useState("reactor-1");
-  const [out, setOut] = useState<any>(null);
+  const [installSpec, setInstallSpec] = useState("RCP impeller rev.3");
+  const [parts, setParts] = useState<Part[]>([]);
+  const [result, setResult] = useState<{ label: string; r: ApiResult } | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const post = (p:string, body:any)=>fetch(`${base}${p}`,{
-    method:"POST", headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
-  }).then(r=>r.json()).then(setOut);
+  const refresh = async (who = supplier) => {
+    const p = await apiGet("/api/parts");
+    if (p.ok) setParts(p.data);
+    if (who) {
+      const s = await apiGet(`/api/supplier/${who}`);
+      setApproved(s.ok ? s.approved : null);
+    }
+  };
+
+  useEffect(() => {
+    apiGet("/api/accounts").then((a) => {
+      if (a.ok) {
+        setOperator(a.operator);
+        setSupplier(a.operator);
+        refresh(a.operator);
+      }
+    });
+  }, []);
+
+  const act = async (label: string, path: string, body: unknown) => {
+    setBusy(true);
+    const r = await apiPost(path, body);
+    setBusy(false);
+    setResult({ label, r });
+    refresh();
+  };
 
   return (
     <div className="space-y-3">
       <div className="bg-white border rounded p-3">
-        <p className="font-semibold">Supplier Approval</p>
-        <input className="border px-2 py-1 w-full" placeholder="0xSupplierAddress" value={supplier} onChange={e=>setSupplier(e.target.value)} />
-        <button className="bg-slate-900 text-white px-3 py-1 rounded mt-2"
-          onClick={()=>post("/api/supplier/approve",{ supplier, ok:true })}>Approve Supplier</button>
+        <p className="font-semibold">1. Approve supplier</p>
+        <p className="text-xs text-slate-600 mb-2">
+          In this single-account demo the backend account ({operator ? `${operator.slice(0, 10)}…` : "…"}) acts as the
+          supplier that registers parts, so approve that address before registering.
+        </p>
+        <input className="border px-2 py-1 w-full font-mono text-sm" value={supplier} onChange={(e) => setSupplier(e.target.value)} />
+        <div className="flex items-center gap-3 mt-2">
+          <button className="bg-slate-900 text-white px-3 py-1 rounded disabled:opacity-50" disabled={busy}
+            onClick={() => act("Supplier approved", "/api/supplier/approve", { supplier, ok: true })}>Approve supplier</button>
+          <button className="border px-3 py-1 rounded disabled:opacity-50" disabled={busy}
+            onClick={() => act("Supplier approval revoked", "/api/supplier/approve", { supplier, ok: false })}>Revoke</button>
+          <span className="text-sm">Status: <b>{approved === null ? "–" : approved ? "approved" : "not approved"}</b></span>
+        </div>
       </div>
+
       <div className="bg-white border rounded p-3">
-        <p className="font-semibold">Register + Install Part</p>
+        <p className="font-semibold">2. Register part</p>
         <div className="grid grid-cols-2 gap-2">
-          <input className="border px-2 py-1" value={partId} onChange={e=>setPartId(e.target.value)} />
-          <input className="border px-2 py-1" value={spec} onChange={e=>setSpec(e.target.value)} />
+          <label className="text-xs">Part ID<input className="border px-2 py-1 w-full text-sm" value={partId} onChange={(e) => setPartId(e.target.value)} /></label>
+          <label className="text-xs">Specification (hashed on-chain)<input className="border px-2 py-1 w-full text-sm" value={spec} onChange={(e) => setSpec(e.target.value)} /></label>
         </div>
-        <button className="bg-blue-600 text-white px-3 py-1 rounded mt-2"
-          onClick={()=>post("/api/part/register",{ partIdHex: hex(partId), specHashHex: hex(spec) })}>Register</button>
-        <div className="grid grid-cols-2 gap-2 mt-2">
-          <input className="border px-2 py-1" value={asset} onChange={e=>setAsset(e.target.value)} />
-        </div>
-        <button className="bg-green-600 text-white px-3 py-1 rounded mt-2"
-          onClick={()=>post("/api/part/install",{ partIdHex: hex(partId), assetIdHex: hex(asset), providedSpecHashHex: hex(spec) })}>Install</button>
+        <button className="bg-blue-600 text-white px-3 py-1 rounded mt-2 disabled:opacity-50" disabled={busy}
+          onClick={() => act(`Part ${partId} registered`, "/api/part/register", { partId, spec })}>Register part</button>
       </div>
-      {out && <pre className="text-xs bg-white border rounded p-3">{JSON.stringify(out,null,2)}</pre>}
+
+      <div className="bg-white border rounded p-3">
+        <p className="font-semibold">3. Install part</p>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs">Install at asset<input className="border px-2 py-1 w-full text-sm" value={asset} onChange={(e) => setAsset(e.target.value)} /></label>
+          <label className="text-xs">Specification on delivery note (must match)<input className="border px-2 py-1 w-full text-sm" value={installSpec} onChange={(e) => setInstallSpec(e.target.value)} /></label>
+        </div>
+        <button className="bg-green-600 text-white px-3 py-1 rounded mt-2 disabled:opacity-50" disabled={busy}
+          onClick={() => act(`Part ${partId} installed at ${asset}`, "/api/part/install", { partId, assetId: asset, spec: installSpec })}>Install part</button>
+      </div>
+
+      <ActionStatus label={result?.label} result={result?.r ?? null} busy={busy} />
+
+      <div className="bg-white border rounded p-3">
+        <p className="font-semibold mb-2">Parts on the ledger</p>
+        <table className="text-sm w-full">
+          <thead><tr className="text-left"><th>Part</th><th>Supplier</th><th>Status</th></tr></thead>
+          <tbody>
+            {parts.map((p) => (
+              <tr key={p.partId} className="border-t">
+                <td className="pr-3">{p.partId}</td>
+                <td className="pr-3 font-mono text-xs">{p.supplier.slice(0, 10)}…</td>
+                <td>{p.installed ? `installed at ${p.asset}` : "registered"}</td>
+              </tr>
+            ))}
+            {parts.length === 0 && <tr><td colSpan={3} className="text-slate-500">No parts registered yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

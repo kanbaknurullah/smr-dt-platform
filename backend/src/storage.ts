@@ -8,6 +8,8 @@ export const batches: {
   rows: number;
   hash: string;
   txId?: string;
+  firstTs?: number;
+  lastTs?: number;
 }[] = [];
 
 export function pushTelemetry(t: Telemetry) {
