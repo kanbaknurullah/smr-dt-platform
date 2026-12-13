@@ -52,8 +52,8 @@
         "sigma_trend": 0.0003,
         "H": 900
       },
-      "thr": 0.43992669514237026,
-      "val_mean_lead_min": 8.19138888888889,
+      "thr": 0.45475834675699395,
+      "val_mean_lead_min": 8.124944444444443,
       "val_fa": 0.04666666666666667
     },
     "BSTS-LLT + DT energy balance (proposed)": {
@@ -61,8 +61,8 @@
         "sigma_trend": 1e-05,
         "H": 900
       },
-      "thr": 0.5915537931448543,
-      "val_mean_lead_min": 9.387277777777777,
+      "thr": 0.6009418118426254,
+      "val_mean_lead_min": 9.472666666666667,
       "val_fa": 0.04666666666666667
     }
   },
@@ -70,22 +70,28 @@
     "arima": {
       "phi": -0.002049781220811426,
       "theta": -0.9775876434078494,
-      "sigma": 0.3062909327604366
+      "sigma": 0.3062909327604366,
+      "loglik": -6790.4054901988775,
+      "converged": true
     },
     "llt_T": {
-      "sigma_obs": 0.28960673542206944,
-      "sigma_level": 0.012306151333184905,
-      "sigma_trend": 3.705848445469931e-06
+      "sigma_obs": 0.30284994515206604,
+      "sigma_level": 0.006844223289232502,
+      "sigma_trend": 0.0,
+      "loglik": -6790.463710802288,
+      "converged": true
     },
     "llt_flow": {
-      "sigma_obs": 0.009635603091524277,
-      "sigma_level": 0.0004328192248481184,
-      "sigma_trend": 1.4510850894451516e-06
+      "sigma_obs": 0.01002240177808564,
+      "sigma_level": 0.0002468146698572927,
+      "sigma_trend": 0.0,
+      "loglik": 91338.54944360974,
+      "converged": true
     }
   },
   "cost": {
-    "llt_update_us_per_sample_single_stream": 19.301475695101544,
-    "llt_update_us_per_sample_per_stream_batched_200": 0.23587745979764602
+    "llt_update_us_per_sample_single_stream": 7.711678198474045,
+    "llt_update_us_per_sample_per_stream_batched_200": 0.1473721354058297
   },
   "fa_budget": 0.05,
   "n_val": 100,
@@ -97,5 +103,5 @@
     "T_in": 265.0,
     "T_trip": 320.0
   },
-  "runtime_s": 109.8702461719513
+  "runtime_s": 53.61620783805847
 }

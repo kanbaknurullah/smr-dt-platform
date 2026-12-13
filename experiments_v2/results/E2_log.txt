@@ -1,6 +1,6 @@
-features ready (3s)
-[val] OC-SVM (raw T, m, P): nu=0.001 gamma=0.5 val run-FA=0.042 thr=0.0928 val recall=0.968 (37s)
-[val] OC-SVM (physics features, Eq. 3): nu=0.001 gamma=0.02 val run-FA=0.042 thr=0.1187 val recall=0.976 (84s)
+features ready (2s)
+[val] OC-SVM (raw T, m, P): nu=0.001 gamma=0.5 val run-FA=0.042 thr=0.0928 val recall=0.968 (26s)
+[val] OC-SVM (physics features, Eq. 3): nu=0.001 gamma=0.02 val run-FA=0.042 thr=0.1187 val recall=0.976 (69s)
                                      method         scenario    n  run_detection_rate  pre_onset_alarm_rate  delay_median_min  delay_q25_min  delay_q75_min  sample_recall_active  sample_FAR_pre_onset  sample_FAR  run_FA_rate
 0                        Rule envelope only     S1_LOFA_slow  200               1.000                 0.000         18.752034      16.163467      21.881105              0.763013              0.000000         NaN          NaN
 1                        Rule envelope only     S2_LOFA_fast  200               1.000                 0.000          3.659261       3.207883       4.145927              0.953452              0.000000         NaN          NaN
@@ -66,5 +66,6 @@ features ready (3s)
  "step_s": 5,
  "persistence": 6,
  "moving_average_s": 30,
- "runtime_s": 87.22552704811096
+ "runtime_s": 72.80912399291992
 }
+E2 exit 0

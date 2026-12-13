@@ -1,0 +1,29 @@
+component,scenario,n,any_alarm_rate,pre_onset_alarm_rate,warned_before_trip_rate,lead_median_min,onset_to_alarm_median_min,trip_warning_false_alarm_rate
+BSTS-DT early warning only,S1_LOFA_slow,200,1.0,0.0,1.0,18.775,16.046791056585043,
+Hybrid anomaly detector only,S1_LOFA_slow,200,1.0,0.005,0.995,33.25,2.1031755237295253,
+Union (either component),S1_LOFA_slow,200,1.0,0.005,0.995,33.25,2.1031755237295253,
+Conjunction (both components),S1_LOFA_slow,200,1.0,0.0,1.0,18.775,16.046791056585043,
+BSTS-DT early warning only,S2_LOFA_fast,200,1.0,0.0,1.0,6.708333333333334,0.6443684473086136,
+Hybrid anomaly detector only,S2_LOFA_fast,200,1.0,0.015,0.985,6.366666666666666,0.920382705515893,
+Union (either component),S2_LOFA_fast,200,1.0,0.015,0.985,6.7,0.6440382039651922,
+Conjunction (both components),S2_LOFA_fast,200,1.0,0.0,1.0,6.383333333333333,0.9196915292312724,
+BSTS-DT early warning only,S3_LOFA_step,200,1.0,0.0,1.0,2.466666666666667,0.011797244211678996,
+Hybrid anomaly detector only,S3_LOFA_step,200,1.0,0.005,0.995,2.0166666666666666,0.4657369041976229,
+Union (either component),S3_LOFA_step,200,1.0,0.005,0.995,2.466666666666667,0.011766707778360797,
+Conjunction (both components),S3_LOFA_step,200,1.0,0.0,1.0,2.0166666666666666,0.46557064106184876,
+BSTS-DT early warning only,S4_subthreshold,200,0.08,0.0,,,37.94574281985968,0.08
+Hybrid anomaly detector only,S4_subthreshold,200,1.0,0.005,,,4.295509595057816,1.0
+Union (either component),S4_subthreshold,200,1.0,0.005,,,4.295509595057816,1.0
+Conjunction (both components),S4_subthreshold,200,0.08,0.0,,,37.94574281985968,0.08
+BSTS-DT early warning only,S5_load_follow,200,0.0,0.0,,,,0.0
+Hybrid anomaly detector only,S5_load_follow,200,0.07,0.005,,,26.04377475064974,0.07
+Union (either component),S5_load_follow,200,0.07,0.005,,,26.04377475064974,0.07
+Conjunction (both components),S5_load_follow,200,0.0,0.0,,,,0.0
+BSTS-DT early warning only,S6_nominal,200,0.0,0.0,,,,0.0
+Hybrid anomaly detector only,S6_nominal,200,0.02,0.0,,,,0.02
+Union (either component),S6_nominal,200,0.02,0.0,,,,0.02
+Conjunction (both components),S6_nominal,200,0.0,0.0,,,,0.0
+BSTS-DT early warning only,S7_sensor_drift,200,0.0,0.0,,,,0.0
+Hybrid anomaly detector only,S7_sensor_drift,200,1.0,0.005,,,1.837329723913399,1.0
+Union (either component),S7_sensor_drift,200,1.0,0.005,,,1.837329723913399,1.0
+Conjunction (both components),S7_sensor_drift,200,0.0,0.0,,,,0.0

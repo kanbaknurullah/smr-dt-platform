@@ -234,15 +234,24 @@ def main():
                                                    sigma_trend=selected["BSTS-LLT on temperature (proposed)"]["cfg"]["sigma_trend"]))[1:],
             }
             idx = np.arange(WARMUP_S, y.shape[1] - H, 10)
-            truth = y[:, idx + H]
-            for mname, (mu, sd) in preds.items():
-                m, sdd = mu[:, idx], sd[:, idx]
+
+            def score(mname, mu, sd, truth_full, unit, scale=1.0):
+                m, sdd, truth = mu[:, idx] * scale, sd[:, idx] * scale, truth_full[:, idx + H] * scale
                 inside = np.abs(truth - m) <= 1.96 * sdd
                 z = (truth - m) / sdd
                 crps = sdd * (z * (2 * D.norm.cdf(z) - 1) + 2 * D.norm.pdf(z) - 1 / np.sqrt(np.pi))
-                cal.append(dict(H_s=H, scenario=s, model=mname, PICP95=inside.mean(),
+                cal.append(dict(H_s=H, scenario=s, model=mname, unit=unit, PICP95=inside.mean(),
                                 mean_width_C=(2 * 1.96 * sdd).mean(), RMSE_C=np.sqrt(((truth - m) ** 2).mean()),
                                 CRPS_C=crps.mean()))
+
+            for mname, (mu, sd) in preds.items():
+                score(mname, mu, sd, y, "degC")
+            # BSTS-DT forecasts the relative primary flow; its interval is checked against the measured
+            # flow H s later (width, RMSE and CRPS in % of nominal flow)
+            sig_m = dict(fitted["llt_flow"],
+                         sigma_trend=selected["BSTS-LLT + DT energy balance (proposed)"]["cfg"]["sigma_trend"])
+            _, mu_m, sd_m = D.stat_llt_dt(b.m_meas, b.P_meas, H, sig_m)
+            score("BSTS-DT (flow)", mu_m, sd_m, b.m_meas / PLANT.m0, "% of nominal flow", scale=100.0)
     pd.DataFrame(cal).to_csv(OUT / "E1_forecast_calibration.csv", index=False)
 
     # ------------------------------------------------------------------ computational cost

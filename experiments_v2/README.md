@@ -16,6 +16,11 @@ random numbers, not measurements.
 | `src/detectors.py` | RPS trip, pre-trip alarm, EWMA, CUSUM, OLS, ARIMA(1,1,1), BSTS-T, BSTS-DT |
 | `src/run_prognostics.py` | E1: early warning at an equal 5 % false-alarm budget, calibration, cost |
 | `src/run_anomaly.py` | E2: rule envelope, DT residual, OC-SVM (raw / physics features), hybrid |
+| `src/run_lstm.py` | E1b: probabilistic LSTM forecasting baseline (PyTorch), same protocol as E1 |
+| `src/run_anomaly_training.py` | E2b: sensitivity of the hybrid detector to its training and calibration data |
+| `src/run_noise_sensitivity.py` | E5: early warning and anomaly detection at 0.5–3× sensor noise |
+| `src/run_ablation.py` | E6: BSTS-DT, hybrid detector, union and conjunction on the E1/E2 test runs |
+| `src/storage_estimate.py` | Ledger storage per transaction and per module-year from the exact transaction encoding |
 | `src/run_monitor_replay.py`, `src/monitor_replay.mts` | E4: offline replay of the streaming backend's online monitor (`backend/src/anomaly.ts`) on telemetry from the live simulator (`simulation/plant.py`) |
 | `blockchain_bench/` | E3: 4-validator Hyperledger Besu QBFT network and `bench.mjs` |
 | `src/make_figures.py`, `src/make_diagrams.py` | All manuscript figures |
@@ -30,6 +35,11 @@ cd src
 python run_prognostics.py      # ~2 min
 python run_anomaly.py          # ~1.5 min
 python run_monitor_replay.py    # ~15 s; needs Node 20+ and `npm ci` in ../backend (tsx)
+python run_lstm.py             # ~5 min on a laptop CPU (PyTorch)
+python run_anomaly_training.py # a few minutes
+python run_noise_sensitivity.py # ~1.5 min
+python run_ablation.py         # needs the E1 and E2 outputs
+python storage_estimate.py
 python make_figures.py && python make_diagrams.py
 ```
 

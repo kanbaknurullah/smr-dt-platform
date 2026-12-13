@@ -1,0 +1,37 @@
+training windows: 136,800 (3s)
+  epoch 1: NLL 2.1953
+  epoch 2: NLL 1.0933
+  epoch 3: NLL 1.0591
+  epoch 4: NLL 1.0225
+  epoch 5: NLL 1.0415
+  epoch 6: NLL 0.9440
+  epoch 7: NLL 0.9049
+  epoch 8: NLL 0.8716
+  epoch 9: NLL 0.8503
+  epoch 10: NLL 0.8341
+  epoch 11: NLL 0.8145
+  epoch 12: NLL 0.8107
+trained (225s)
+[val] H=300: thr=1.939e-07 mean lead=12.47 min FA=0.047
+[val] H=600: thr=0.002822 mean lead=12.52 min FA=0.047
+[val] H=900: thr=0.1048 mean lead=8.54 min FA=0.047
+               method         scenario    n  threshold      config  pre_onset_alarm_rate  early_warning_rate  ew_ci_lo  ew_ci_hi  lead_median_min  lead_q25_min  lead_q75_min  lead_median_ci_lo  lead_median_ci_hi  lead_mean_incl_miss_min  false_alarm_rate  fa_ci_lo  fa_ci_hi
+0  Probabilistic LSTM     S1_LOFA_slow  200      0.003  {"H": 600}                   0.0                 1.0     0.981       1.0           28.775        22.954        35.896             27.767             30.233                   29.469               NaN       NaN       NaN
+1  Probabilistic LSTM     S2_LOFA_fast  200      0.003  {"H": 600}                   0.0                 1.0     0.981       1.0            6.508         5.733         7.300              6.333              6.725                    6.601               NaN       NaN       NaN
+2  Probabilistic LSTM     S3_LOFA_step  200      0.003  {"H": 600}                   0.0                 1.0     0.981       1.0            2.325         2.033         2.667              2.233              2.400                    2.379               NaN       NaN       NaN
+3  Probabilistic LSTM  S4_subthreshold  200      0.003  {"H": 600}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN             0.195     0.146     0.255
+4  Probabilistic LSTM   S5_load_follow  200      0.003  {"H": 600}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN             0.005     0.001     0.028
+5  Probabilistic LSTM       S6_nominal  200      0.003  {"H": 600}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN             0.005     0.001     0.028
+6  Probabilistic LSTM  S7_sensor_drift  200      0.003  {"H": 600}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN             1.000     0.981     1.000
+   H_s        scenario               model  unit  PICP95  mean_width_C  RMSE_C  CRPS_C
+0   60    S1_LOFA_slow  Probabilistic LSTM  degC   0.965         1.945   0.445   0.252
+1  300    S1_LOFA_slow  Probabilistic LSTM  degC   0.977         5.016   0.720   0.465
+2  600    S1_LOFA_slow  Probabilistic LSTM  degC   0.974         8.962   1.335   0.843
+3   60  S5_load_follow  Probabilistic LSTM  degC   0.968         1.960   0.440   0.251
+4  300  S5_load_follow  Probabilistic LSTM  degC   0.982         6.523   0.902   0.591
+5  600  S5_load_follow  Probabilistic LSTM  degC   0.993        13.002   2.192   1.271
+6   60      S6_nominal  Probabilistic LSTM  degC   0.987         2.123   0.427   0.245
+7  300      S6_nominal  Probabilistic LSTM  degC   1.000         8.826   0.597   0.588
+8  600      S6_nominal  Probabilistic LSTM  degC   1.000        15.773   1.301   1.105
+done in 267s
+E1b exit 0

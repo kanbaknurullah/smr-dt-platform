@@ -1,0 +1,85 @@
+k=0.5: early warning done (30s)
+k=0.5: anomaly detection done (33s)
+k=1.0: early warning done (52s)
+k=1.0: anomaly detection done (54s)
+k=2.0: early warning done (70s)
+k=2.0: anomaly detection done (72s)
+k=3.0: early warning done (85s)
+k=3.0: anomaly detection done (87s)
+noise_factor                                                                 0.5    1.0    2.0    3.0
+task              method                                  scenario                                   
+anomaly detection OC-SVM (physics features, Eq. 3)        S1_LOFA_slow     1.000  0.995  1.000  0.995
+                                                          S2_LOFA_fast     1.000  0.995  1.000  1.000
+                                                          S3_LOFA_step     1.000  1.000  1.000  1.000
+                                                          S4_subthreshold  1.000  0.995  1.000  1.000
+                                                          S5_load_follow   0.050  0.125  0.045  0.060
+                                                          S6_nominal       0.000  0.000  0.000  0.000
+                                                          S7_sensor_drift  1.000  0.990  1.000  1.000
+early warning     ARIMA(1,1,1)                            S1_LOFA_slow     1.000  1.000  1.000  1.000
+                                                          S2_LOFA_fast     1.000  1.000  1.000  0.990
+                                                          S3_LOFA_step     1.000  1.000  0.555  0.245
+                                                          S4_subthreshold  0.140  0.135  0.105  0.175
+                                                          S5_load_follow   0.000  0.000  0.000  0.000
+                                                          S6_nominal       0.000  0.000  0.000  0.000
+                                                          S7_sensor_drift  1.000  1.000  1.000  1.000
+                  BSTS-LLT + DT energy balance (proposed) S1_LOFA_slow     1.000  1.000  1.000  1.000
+                                                          S2_LOFA_fast     1.000  1.000  1.000  1.000
+                                                          S3_LOFA_step     1.000  1.000  1.000  1.000
+                                                          S4_subthreshold  0.210  0.110  0.150  0.180
+                                                          S5_load_follow   0.000  0.000  0.000  0.000
+                                                          S6_nominal       0.000  0.000  0.000  0.000
+                                                          S7_sensor_drift  0.000  0.000  0.000  0.000
+                  BSTS-LLT on temperature (proposed)      S1_LOFA_slow     1.000  1.000  1.000  1.000
+                                                          S2_LOFA_fast     1.000  1.000  1.000  1.000
+                                                          S3_LOFA_step     1.000  1.000  1.000  1.000
+                                                          S4_subthreshold  0.190  0.095  0.095  0.140
+                                                          S5_load_follow   0.010  0.005  0.000  0.005
+                                                          S6_nominal       0.000  0.000  0.000  0.000
+                                                          S7_sensor_drift  1.000  1.000  1.000  1.000
+                  EWMA chart                              S1_LOFA_slow     1.000  1.000  1.000  1.000
+                                                          S2_LOFA_fast     1.000  1.000  1.000  1.000
+                                                          S3_LOFA_step     1.000  1.000  1.000  1.000
+                                                          S4_subthreshold  0.185  0.120  0.085  0.180
+                                                          S5_load_follow   0.000  0.000  0.000  0.000
+                                                          S6_nominal       0.000  0.000  0.000  0.000
+                                                          S7_sensor_drift  1.000  1.000  1.000  1.000
+                  Linear-trend extrapolation (OLS)        S1_LOFA_slow     1.000  1.000  1.000  1.000
+                                                          S2_LOFA_fast     1.000  1.000  1.000  1.000
+                                                          S3_LOFA_step     1.000  1.000  1.000  1.000
+                                                          S4_subthreshold  0.180  0.085  0.100  0.090
+                                                          S5_load_follow   0.030  0.010  0.005  0.005
+                                                          S6_nominal       0.000  0.000  0.000  0.000
+                                                          S7_sensor_drift  1.000  1.000  1.000  1.000
+                  Pre-trip alarm (fixed level)            S1_LOFA_slow     1.000  1.000  1.000  1.000
+                                                          S2_LOFA_fast     1.000  1.000  1.000  1.000
+                                                          S3_LOFA_step     1.000  1.000  1.000  1.000
+                                                          S4_subthreshold  0.140  0.120  0.085  0.120
+                                                          S5_load_follow   0.000  0.000  0.000  0.000
+                                                          S6_nominal       0.000  0.000  0.000  0.000
+                                                          S7_sensor_drift  1.000  1.000  1.000  1.000
+noise_factor                                                                 0.5    1.0    2.0    3.0
+task              method                                  scenario                                   
+anomaly detection OC-SVM (physics features, Eq. 3)        S1_LOFA_slow      2.27   2.24   2.78   3.28
+                                                          S2_LOFA_fast      0.95   0.97   1.08   1.11
+                                                          S3_LOFA_step      0.46   0.46   0.48   0.48
+                                                          S4_subthreshold   4.37   4.38   6.39   6.77
+                                                          S7_sensor_drift   1.77   1.92   2.49   2.66
+early warning     ARIMA(1,1,1)                            S1_LOFA_slow     10.50  10.19   9.05   9.94
+                                                          S2_LOFA_fast      1.67   1.40   0.83   0.64
+                                                          S3_LOFA_step      0.92   0.57   0.32   0.22
+                  BSTS-LLT + DT energy balance (proposed) S1_LOFA_slow     20.70  18.53  18.20  19.41
+                                                          S2_LOFA_fast      6.91   6.88   6.40   6.42
+                                                          S3_LOFA_step      2.48   2.43   2.34   2.43
+                  BSTS-LLT on temperature (proposed)      S1_LOFA_slow     17.42  15.78  15.09  16.04
+                                                          S2_LOFA_fast      5.90   5.75   5.18   5.21
+                                                          S3_LOFA_step      2.31   2.17   1.98   2.01
+                  EWMA chart                              S1_LOFA_slow     10.79  10.07   9.28  11.22
+                                                          S2_LOFA_fast      1.78   1.69   1.52   1.82
+                                                          S3_LOFA_step      0.98   0.92   0.80   0.97
+                  Linear-trend extrapolation (OLS)        S1_LOFA_slow     17.31  15.96  15.47  15.41
+                                                          S2_LOFA_fast      4.98   4.61   4.23   4.42
+                                                          S3_LOFA_step      2.05   1.77   1.56   1.62
+                  Pre-trip alarm (fixed level)            S1_LOFA_slow     10.65  10.01   8.82   9.09
+                                                          S2_LOFA_fast      1.95   1.87   1.49   1.48
+                                                          S3_LOFA_step      1.26   1.17   0.97   0.94
+E5 exit 0

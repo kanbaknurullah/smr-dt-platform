@@ -38,6 +38,7 @@ SHORT = {
     "ARIMA(1,1,1)": "ARIMA(1,1,1)",
     "BSTS-LLT on temperature (proposed)": "BSTS-T (proposed)",
     "BSTS-LLT + DT energy balance (proposed)": "BSTS-DT (proposed)",
+    "Probabilistic LSTM": "Probabilistic LSTM",
 }
 SCN = {"S1_LOFA_slow": "S1 gradual pump degradation", "S2_LOFA_fast": "S2 pump coast-down",
        "S3_LOFA_step": "S3 abrupt partial loss of flow"}
@@ -115,9 +116,12 @@ def fig_example_run():
 def fig_lead_dotplot():
     d = pd.read_csv(RES / "E1_early_warning_test.csv")
     methods = ["RPS trip (T >= 320 degC)", "Pre-trip alarm (fixed level)", "EWMA chart",
-               "ARIMA(1,1,1)", "Linear-trend extrapolation (OLS)",
-               "BSTS-LLT on temperature (proposed)", "BSTS-LLT + DT energy balance (proposed)"]
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.7), sharey=True, gridspec_kw=dict(wspace=0.08))
+               "ARIMA(1,1,1)", "Linear-trend extrapolation (OLS)"]
+    if (RES / "E1b_lstm_test.csv").exists():                      # deep-learning baseline (run_lstm.py)
+        d = pd.concat([d, pd.read_csv(RES / "E1b_lstm_test.csv")], ignore_index=True)
+        methods.append("Probabilistic LSTM")
+    methods += ["BSTS-LLT on temperature (proposed)", "BSTS-LLT + DT energy balance (proposed)"]
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.9), sharey=True, gridspec_kw=dict(wspace=0.08))
     for ax, s in zip(axes, SCN):
         x = d[d.scenario == s].set_index("method")
         for i, mth in enumerate(methods):
@@ -241,10 +245,36 @@ def fig_blockchain():
     save(fig, "Fig8_blockchain_latency")
 
 
+def fig_noise_sensitivity():
+    p = RES / "E5_noise_sensitivity.csv"
+    if not p.exists():
+        print("E5 results missing; skipping noise-sensitivity figure")
+        return
+    d = pd.read_csv(p)
+    d = d[d.task == "early warning"]
+    meth = [("Pre-trip alarm (fixed level)", BASE_GREY, "s"), ("EWMA chart", C[4], "v"), ("ARIMA(1,1,1)", C[3], "D"),
+            ("Linear-trend extrapolation (OLS)", C[1], "P"), ("BSTS-LLT on temperature (proposed)", C[0], "o"),
+            ("BSTS-LLT + DT energy balance (proposed)", C[2], "^")]
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.6), gridspec_kw=dict(wspace=0.28))
+    for ax, s in zip(axes, SCN):
+        for mth, col, mk in meth:
+            x = d[(d.method == mth) & (d.scenario == s)].sort_values("noise_factor")
+            y = np.where(x.rate >= 0.5, x.time_median_min, np.nan)          # median only if most runs warned
+            ax.plot(x.noise_factor, y, marker=mk, color=col, ms=4.5, mec="white", mew=0.6, lw=1.4, label=SHORT[mth])
+        ax.set_title({"S1_LOFA_slow": "S1 gradual degradation", "S2_LOFA_fast": "S2 coast-down",
+                      "S3_LOFA_step": "S3 abrupt loss of flow"}[s], loc="left", fontsize=8.5)
+        ax.set_xticks([0.5, 1, 2, 3], ["0.5×", "1×", "2×", "3×"])
+        ax.set_xlabel("Sensor-noise multiplier")
+        ax.set_ylim(bottom=0)
+    axes[0].set_ylabel("Median lead time before trip (min)")
+    axes[1].legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3, frameon=False)
+    save(fig, "Fig9_noise_sensitivity")
+
+
 if __name__ == "__main__":
-    fig_literature()
     fig_example_run()
     fig_lead_dotplot()
     fig_tradeoff()
     fig_blockchain()
+    fig_noise_sensitivity()
     print("figures written to", FIG)

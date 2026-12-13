@@ -105,7 +105,10 @@ def _ramp(t, t0, dur):
 
 def simulate(scenario: str, n_runs: int, seed: int,
              plant: PlantParams = PLANT, noise: NoiseParams = NOISE,
-             duration: int = DURATION_S) -> Batch:
+             duration: int = DURATION_S,
+             lf_depth=(0.15, 0.25), lf_ramp=(600, 1200), lf_hold=(600, 1200)) -> Batch:
+    """lf_* set the load-following envelope (S5). The defaults reproduce the reported scenario;
+    wider ranges are used only to augment the OC-SVM training set in the sensitivity analysis."""
     rng = np.random.default_rng(seed)
     t = np.arange(duration, dtype=float)
     n = len(t)
@@ -142,9 +145,9 @@ def simulate(scenario: str, n_runs: int, seed: int,
         t_fault = onset
         meta.update(f_end=f_end, ramp_s=dur)
     elif scenario == "S5_load_follow":
-        depth = rng.uniform(0.15, 0.25, n_runs)        # 100 % -> 75-85 %
-        ramp = rng.uniform(600, 1200, n_runs)          # 1-2 %/min class ramps
-        hold = rng.uniform(600, 1200, n_runs)
+        depth = rng.uniform(*lf_depth, n_runs)         # default 100 % -> 75-85 %
+        ramp = rng.uniform(*lf_ramp, n_runs)           # default 1-2 %/min class ramps
+        hold = rng.uniform(*lf_hold, n_runs)
         down = _ramp(t, onset, ramp)
         up = _ramp(t, onset + ramp + hold, ramp)
         power_ref = 1 - depth[:, None] * (down - up)

@@ -1,0 +1,29 @@
+                        component         scenario    n  any_alarm_rate  pre_onset_alarm_rate  warned_before_trip_rate  lead_median_min  onset_to_alarm_median_min  trip_warning_false_alarm_rate
+0      BSTS-DT early warning only     S1_LOFA_slow  200            1.00                 0.000                    1.000           18.775                     16.047                            NaN
+1    Hybrid anomaly detector only     S1_LOFA_slow  200            1.00                 0.005                    0.995           33.250                      2.103                            NaN
+2        Union (either component)     S1_LOFA_slow  200            1.00                 0.005                    0.995           33.250                      2.103                            NaN
+3   Conjunction (both components)     S1_LOFA_slow  200            1.00                 0.000                    1.000           18.775                     16.047                            NaN
+4      BSTS-DT early warning only     S2_LOFA_fast  200            1.00                 0.000                    1.000            6.708                      0.644                            NaN
+5    Hybrid anomaly detector only     S2_LOFA_fast  200            1.00                 0.015                    0.985            6.367                      0.920                            NaN
+6        Union (either component)     S2_LOFA_fast  200            1.00                 0.015                    0.985            6.700                      0.644                            NaN
+7   Conjunction (both components)     S2_LOFA_fast  200            1.00                 0.000                    1.000            6.383                      0.920                            NaN
+8      BSTS-DT early warning only     S3_LOFA_step  200            1.00                 0.000                    1.000            2.467                      0.012                            NaN
+9    Hybrid anomaly detector only     S3_LOFA_step  200            1.00                 0.005                    0.995            2.017                      0.466                            NaN
+10       Union (either component)     S3_LOFA_step  200            1.00                 0.005                    0.995            2.467                      0.012                            NaN
+11  Conjunction (both components)     S3_LOFA_step  200            1.00                 0.000                    1.000            2.017                      0.466                            NaN
+12     BSTS-DT early warning only  S4_subthreshold  200            0.08                 0.000                      NaN              NaN                     37.946                           0.08
+13   Hybrid anomaly detector only  S4_subthreshold  200            1.00                 0.005                      NaN              NaN                      4.296                           1.00
+14       Union (either component)  S4_subthreshold  200            1.00                 0.005                      NaN              NaN                      4.296                           1.00
+15  Conjunction (both components)  S4_subthreshold  200            0.08                 0.000                      NaN              NaN                     37.946                           0.08
+16     BSTS-DT early warning only   S5_load_follow  200            0.00                 0.000                      NaN              NaN                        NaN                           0.00
+17   Hybrid anomaly detector only   S5_load_follow  200            0.07                 0.005                      NaN              NaN                     26.044                           0.07
+18       Union (either component)   S5_load_follow  200            0.07                 0.005                      NaN              NaN                     26.044                           0.07
+19  Conjunction (both components)   S5_load_follow  200            0.00                 0.000                      NaN              NaN                        NaN                           0.00
+20     BSTS-DT early warning only       S6_nominal  200            0.00                 0.000                      NaN              NaN                        NaN                           0.00
+21   Hybrid anomaly detector only       S6_nominal  200            0.02                 0.000                      NaN              NaN                        NaN                           0.02
+22       Union (either component)       S6_nominal  200            0.02                 0.000                      NaN              NaN                        NaN                           0.02
+23  Conjunction (both components)       S6_nominal  200            0.00                 0.000                      NaN              NaN                        NaN                           0.00
+24     BSTS-DT early warning only  S7_sensor_drift  200            0.00                 0.000                      NaN              NaN                        NaN                           0.00
+25   Hybrid anomaly detector only  S7_sensor_drift  200            1.00                 0.005                      NaN              NaN                      1.837                           1.00
+26       Union (either component)  S7_sensor_drift  200            1.00                 0.005                      NaN              NaN                      1.837                           1.00
+27  Conjunction (both components)  S7_sensor_drift  200            0.00                 0.000                      NaN              NaN                        NaN                           0.00

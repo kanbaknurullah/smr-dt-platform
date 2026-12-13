@@ -96,13 +96,15 @@ def fit_arima111(y_nominal: np.ndarray):
     """Fit ARIMA(1,1,1) to nominal measured temperature (statsmodels, MLE)."""
     from statsmodels.tsa.arima.model import ARIMA
     res = ARIMA(y_nominal, order=(1, 1, 1), trend="n").fit()
+    if not res.mle_retvals.get("converged", False):
+        raise RuntimeError("ARIMA(1,1,1) ML fit did not converge")
     phi = float(res.params[res.param_names.index("ar.L1")])
     theta = float(res.params[res.param_names.index("ma.L1")])
     sigma2 = float(res.params[res.param_names.index("sigma2")])
-    return dict(phi=phi, theta=theta, sigma=np.sqrt(sigma2))
+    return dict(phi=phi, theta=theta, sigma=float(np.sqrt(sigma2)), loglik=float(res.llf), converged=True)
 
 
-def forecast_arima111(y, H, phi, theta, sigma):
+def forecast_arima111(y, H, phi, theta, sigma, **_):
     n_runs, n = y.shape
     d = np.diff(y, axis=1, prepend=y[:, :1])
     e = np.zeros_like(y)
@@ -159,13 +161,19 @@ class LocalLinearTrend:
 
 
 def fit_llt_mle(y_nominal: np.ndarray):
-    """Maximum-likelihood (empirical-Bayes) estimate of the LLT variances on nominal data."""
+    """Maximum-likelihood (empirical-Bayes) estimate of the observation and level variances on nominal
+    data. Under nominal operation the ML slope variance lies on its zero boundary, where the unconstrained
+    local-linear-trend optimisation fails to converge (and stops at a lower likelihood). The variances are
+    therefore estimated with the local-level special case (slope variance = 0); the slope variance used for
+    forecasting is selected on validation runs (run_prognostics.py)."""
     from statsmodels.tsa.statespace.structural import UnobservedComponents
-    res = UnobservedComponents(y_nominal, level="local linear trend").fit(disp=False)
+    res = UnobservedComponents(y_nominal, level="llevel").fit(disp=False)
+    if not res.mle_retvals.get("converged", False):
+        raise RuntimeError("local-level ML fit did not converge")
     p = dict(zip(res.model.param_names, res.params))
-    return dict(sigma_obs=np.sqrt(p["sigma2.irregular"]),
-                sigma_level=np.sqrt(p["sigma2.level"]),
-                sigma_trend=np.sqrt(p["sigma2.trend"]))
+    return dict(sigma_obs=float(np.sqrt(p["sigma2.irregular"])),
+                sigma_level=float(np.sqrt(p["sigma2.level"])),
+                sigma_trend=0.0, loglik=float(res.llf), converged=True)
 
 
 def stat_llt_temperature(y, H, sig):

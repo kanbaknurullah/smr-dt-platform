@@ -1,0 +1,21 @@
+base done (15s)
+cal100 done (22s)
+augmented done (31s)
+variant               augmented   base  cal100
+scenario                                      
+S1_LOFA_slow              1.000  0.995   1.000
+S2_LOFA_fast              0.990  0.985   0.990
+S3_LOFA_step              0.995  0.995   0.995
+S4_subthreshold           0.995  0.995   0.995
+S5_load_follow            0.010  0.070   0.065
+S5w_load_follow_wide      0.055  0.325   0.320
+S6_nominal                0.020  0.020   0.020
+S7_sensor_drift           1.000  0.995   1.000
+variant          augmented  base  cal100
+scenario                                
+S1_LOFA_slow          2.12  2.10    2.12
+S2_LOFA_fast          0.92  0.92    0.92
+S3_LOFA_step          0.47  0.47    0.47
+S4_subthreshold       4.38  4.30    4.38
+S7_sensor_drift       1.95  1.84    1.85
+E2b exit 0

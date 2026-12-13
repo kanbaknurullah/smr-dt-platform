@@ -1,0 +1,22 @@
+{
+  "k_grid": [
+    0.5,
+    1.0,
+    2.0,
+    3.0
+  ],
+  "base_noise": {
+    "sigma_T": 0.3,
+    "sigma_m_rel": 0.01,
+    "sigma_P_rel": 0.005,
+    "proc_m_rel": 0.003,
+    "proc_P_rel": 0.002,
+    "ar_coef": 0.995
+  },
+  "n_val": 100,
+  "n_test": 200,
+  "fa_budget": 0.05,
+  "seed_offset": 10000,
+  "runtime_s": 87.12784695625305,
+  "note": "rate = early-warning rate (S1-S3), false-alarm rate (S4-S7, E1) or run detection rate / false-alarm rate (E2); time = median lead before breach (E1) or detection delay after onset (E2)"
+}

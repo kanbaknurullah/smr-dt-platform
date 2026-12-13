@@ -1,32 +1,36 @@
-<venv>/lib/python3.13/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
-  mlefit = super().fit(
-<venv>/lib/python3.13/site-packages/statsmodels/tsa/statespace/mlemodel.py:737: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
-  mlefit = super().fit(
 fitted: {
  "arima": {
   "phi": -0.002049781220811426,
   "theta": -0.9775876434078494,
-  "sigma": 0.3062909327604366
+  "sigma": 0.3062909327604366,
+  "loglik": -6790.4054901988775,
+  "converged": true
  },
  "llt_T": {
-  "sigma_obs": 0.28960673542206944,
-  "sigma_level": 0.012306151333184905,
-  "sigma_trend": 3.705848445469931e-06
+  "sigma_obs": 0.30284994515206604,
+  "sigma_level": 0.006844223289232502,
+  "sigma_trend": 0.0,
+  "loglik": -6790.463710802288,
+  "converged": true
  },
  "llt_flow": {
-  "sigma_obs": 0.009635603091524277,
-  "sigma_level": 0.0004328192248481184,
-  "sigma_trend": 1.4510850894451516e-06
+  "sigma_obs": 0.01002240177808564,
+  "sigma_level": 0.0002468146698572927,
+  "sigma_trend": 0.0,
+  "loglik": 91338.54944360974,
+  "converged": true
  }
 }
-[val] RPS trip (T >= 320 degC)                   cfg={'fixed_threshold': 320.0} thr=320 mean lead=0.3 min FA=0.000  (16s)
-[val] Pre-trip alarm (fixed level)               cfg={} thr=315.117 mean lead=4.2 min FA=0.047  (16s)
-[val] EWMA chart                                 cfg={'lambda': 0.05} thr=29.9792 mean lead=4.4 min FA=0.047  (17s)
-[val] CUSUM chart                                cfg={'k': 0.5} thr=94583.9 mean lead=0.0 min FA=0.047  (17s)
-[val] Linear-trend extrapolation (OLS)           cfg={'W': 300, 'H': 900} thr=9.58084e-10 mean lead=7.7 min FA=0.047  (22s)
-[val] ARIMA(1,1,1)                               cfg={'H': 300} thr=4.54631e-69 mean lead=3.9 min FA=0.047  (22s)
-[val] BSTS-LLT on temperature (proposed)         cfg={'sigma_trend': 0.0003, 'H': 900} thr=0.439927 mean lead=8.2 min FA=0.047  (42s)
-[val] BSTS-LLT + DT energy balance (proposed)    cfg={'sigma_trend': 1e-05, 'H': 900} thr=0.591554 mean lead=9.4 min FA=0.047  (66s)
+[val] RPS trip (T >= 320 degC)                   cfg={'fixed_threshold': 320.0} thr=320 mean lead=0.3 min FA=0.000  (5s)
+[val] Pre-trip alarm (fixed level)               cfg={} thr=315.117 mean lead=4.2 min FA=0.047  (5s)
+[val] EWMA chart                                 cfg={'lambda': 0.05} thr=29.9792 mean lead=4.4 min FA=0.047  (5s)
+[val] CUSUM chart                                cfg={'k': 0.5} thr=94583.9 mean lead=0.0 min FA=0.047  (5s)
+[val] Linear-trend extrapolation (OLS)           cfg={'W': 300, 'H': 900} thr=9.58084e-10 mean lead=7.7 min FA=0.047  (9s)
+[val] ARIMA(1,1,1)                               cfg={'H': 300} thr=4.54631e-69 mean lead=3.9 min FA=0.047  (9s)
+[val] BSTS-LLT on temperature (proposed)         cfg={'sigma_trend': 0.0003, 'H': 900} thr=0.454758 mean lead=8.1 min FA=0.047  (21s)
+[val] BSTS-LLT + DT energy balance (proposed)    cfg={'sigma_trend': 1e-05, 'H': 900} thr=0.600942 mean lead=9.5 min FA=0.047  (33s)
+/Users/nurullahkanbak/Academic/Bartın Yüksek Lisans/SMR-DT/smr-dt-platform/experiments_v2/src/run_prognostics.py:201: RuntimeWarning: All-NaN slice encountered
+  r.update(early_warning_rate=o["early"].mean(), lead_median_min=np.nanmedian(o["lead"]) / 60)
                                      method         scenario    n     threshold                             config  pre_onset_alarm_rate  early_warning_rate  ew_ci_lo  ew_ci_hi  lead_median_min  lead_q25_min  lead_q75_min  lead_median_ci_lo  lead_median_ci_hi  lead_mean_incl_miss_min  onset_to_alarm_median_min  onset_to_breach_median_min  false_alarm_rate  fa_ci_lo  fa_ci_hi
 0                  RPS trip (T >= 320 degC)     S1_LOFA_slow  200  3.200000e+02         {"fixed_threshold": 320.0}                   0.0               1.000  0.981154  1.000000         0.825000      0.616667      1.050000           0.766667           0.866667                 0.876417                  34.487236                   35.297666               NaN       NaN       NaN
 1                  RPS trip (T >= 320 degC)     S2_LOFA_fast  200  3.200000e+02         {"fixed_threshold": 320.0}                   0.0               0.925  0.879955  0.954025         0.100000      0.050000      0.133333           0.083333           0.100000                 0.097833                   7.298121                    7.336649               NaN       NaN       NaN
@@ -70,22 +74,23 @@ fitted: {
 39                             ARIMA(1,1,1)   S5_load_follow  200  4.546312e-69                         {"H": 300}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
 40                             ARIMA(1,1,1)       S6_nominal  200  4.546312e-69                         {"H": 300}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
 41                             ARIMA(1,1,1)  S7_sensor_drift  200  4.546312e-69                         {"H": 300}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             1.000  0.981154  1.000000
-42       BSTS-LLT on temperature (proposed)     S1_LOFA_slow  200  4.399267e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0               1.000  0.981154  1.000000        16.516667     15.350000     17.725000          16.183333          16.766667                16.746500                  19.119421                   35.297666               NaN       NaN       NaN
-43       BSTS-LLT on temperature (proposed)     S2_LOFA_fast  200  4.399267e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0               1.000  0.981154  1.000000         5.483333      4.916667      6.183333           5.366667           5.708333                 5.604500                   1.802918                    7.336649               NaN       NaN       NaN
-44       BSTS-LLT on temperature (proposed)     S3_LOFA_step  200  4.399267e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0               1.000  0.981154  1.000000         2.200000      1.883333      2.537500           2.100000           2.283333                 2.253167                   0.266244                    2.480795               NaN       NaN       NaN
-45       BSTS-LLT on temperature (proposed)  S4_subthreshold  200  4.399267e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.110  0.073772  0.160928
-46       BSTS-LLT on temperature (proposed)   S5_load_follow  200  4.399267e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.005  0.000883  0.027774
-47       BSTS-LLT on temperature (proposed)       S6_nominal  200  4.399267e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
-48       BSTS-LLT on temperature (proposed)  S7_sensor_drift  200  4.399267e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             1.000  0.981154  1.000000
-49  BSTS-LLT + DT energy balance (proposed)     S1_LOFA_slow  200  5.915538e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0               1.000  0.981154  1.000000        18.900000     17.162500     20.716667          18.408333          19.258333                19.090083                  16.084996                   35.297666               NaN       NaN       NaN
-50  BSTS-LLT + DT energy balance (proposed)     S2_LOFA_fast  200  5.915538e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0               1.000  0.981154  1.000000         6.675000      6.037500      7.450000           6.475000           6.858333                 6.750833                   0.673320                    7.336649               NaN       NaN       NaN
-51  BSTS-LLT + DT energy balance (proposed)     S3_LOFA_step  200  5.915538e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0               1.000  0.981154  1.000000         2.466667      2.133333      2.800000           2.350000           2.550000                 2.510083                   0.010936                    2.480795               NaN       NaN       NaN
-52  BSTS-LLT + DT energy balance (proposed)  S4_subthreshold  200  5.915538e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.075  0.045975  0.120045
-53  BSTS-LLT + DT energy balance (proposed)   S5_load_follow  200  5.915538e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
-54  BSTS-LLT + DT energy balance (proposed)       S6_nominal  200  5.915538e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
-55  BSTS-LLT + DT energy balance (proposed)  S7_sensor_drift  200  5.915538e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
+42       BSTS-LLT on temperature (proposed)     S1_LOFA_slow  200  4.547583e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0               1.000  0.981154  1.000000        16.350000     15.129167     17.570833          15.866667          16.658333                16.509250                  19.249882                   35.297666               NaN       NaN       NaN
+43       BSTS-LLT on temperature (proposed)     S2_LOFA_fast  200  4.547583e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0               1.000  0.981154  1.000000         5.575000      5.016667      6.283333           5.450000           5.800000                 5.677667                   1.736252                    7.336649               NaN       NaN       NaN
+44       BSTS-LLT on temperature (proposed)     S3_LOFA_step  200  4.547583e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0               1.000  0.981154  1.000000         2.200000      1.883333      2.537500           2.091667           2.283333                 2.251583                   0.269245                    2.480795               NaN       NaN       NaN
+45       BSTS-LLT on temperature (proposed)  S4_subthreshold  200  4.547583e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.100  0.065670  0.149407
+46       BSTS-LLT on temperature (proposed)   S5_load_follow  200  4.547583e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
+47       BSTS-LLT on temperature (proposed)       S6_nominal  200  4.547583e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
+48       BSTS-LLT on temperature (proposed)  S7_sensor_drift  200  4.547583e-01  {"sigma_trend": 0.0003, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             1.000  0.981154  1.000000
+49  BSTS-LLT + DT energy balance (proposed)     S1_LOFA_slow  200  6.009418e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0               1.000  0.981154  1.000000        18.775000     17.308333     20.870833          18.325000          19.250208                19.106500                  16.046791                   35.297666               NaN       NaN       NaN
+50  BSTS-LLT + DT energy balance (proposed)     S2_LOFA_fast  200  6.009418e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0               1.000  0.981154  1.000000         6.708333      6.066667      7.475000           6.500000           6.916667                 6.780750                   0.644368                    7.336649               NaN       NaN       NaN
+51  BSTS-LLT + DT energy balance (proposed)     S3_LOFA_step  200  6.009418e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0               1.000  0.981154  1.000000         2.466667      2.133333      2.787500           2.350000           2.533333                 2.508583                   0.011797                    2.480795               NaN       NaN       NaN
+52  BSTS-LLT + DT energy balance (proposed)  S4_subthreshold  200  6.009418e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.080  0.049840  0.125990
+53  BSTS-LLT + DT energy balance (proposed)   S5_load_follow  200  6.009418e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
+54  BSTS-LLT + DT energy balance (proposed)       S6_nominal  200  6.009418e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
+55  BSTS-LLT + DT energy balance (proposed)  S7_sensor_drift  200  6.009418e-01   {"sigma_trend": 1e-05, "H": 900}                   0.0                 NaN       NaN       NaN              NaN           NaN           NaN                NaN                NaN                      NaN                        NaN                         NaN             0.000  0.000000  0.018846
 {
- "llt_update_us_per_sample_single_stream": 19.301475695101544,
- "llt_update_us_per_sample_per_stream_batched_200": 0.23587745979764602
+ "llt_update_us_per_sample_single_stream": 7.711678198474045,
+ "llt_update_us_per_sample_per_stream_batched_200": 0.1473721354058297
 }
-done in 110s
+done in 54s
+E1 exit 0

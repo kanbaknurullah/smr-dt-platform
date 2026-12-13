@@ -87,7 +87,10 @@ async function sendBatch(rows) {
 
 function stats(a) {
   const s = [...a].sort((x, y) => x - y);
-  const q = (p) => s[Math.min(s.length - 1, Math.floor(p * (s.length - 1) + 0.5))];
+  // standard sample quantile with linear interpolation (Hyndman-Fan type 7, NumPy default). Results
+  // published with release v1.0.1 used the nearest-rank rule; for B1 both give 2.06 s / 2.13 s.
+  const q = (p) => { const h = p * (s.length - 1), lo = Math.floor(h), hi = Math.min(s.length - 1, lo + 1);
+    return s[lo] + (h - lo) * (s[hi] - s[lo]); };
   const mean = s.reduce((x, y) => x + y, 0) / s.length;
   const sd = Math.sqrt(s.reduce((x, y) => x + (y - mean) ** 2, 0) / Math.max(1, s.length - 1));
   return { n: s.length, mean, sd, min: s[0], p50: q(0.5), p95: q(0.95), p99: q(0.99), max: s[s.length - 1] };

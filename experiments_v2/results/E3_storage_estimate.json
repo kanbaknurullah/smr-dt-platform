@@ -1,0 +1,41 @@
+{
+  "reactor_id": "SMR-001",
+  "calldata_bytes": 228,
+  "signed_tx_bytes_typical": 333,
+  "signed_tx_bytes_by_nonce": {
+    "nonce_1": 330,
+    "nonce_200": 331,
+    "nonce_70000": 333,
+    "nonce_20000000": 334
+  },
+  "state_slots_per_batch": 4,
+  "state_bytes_per_batch": 128,
+  "per_module_year": {
+    "window_1s": {
+      "batches_per_year": 31536000.0,
+      "tx_GB": 10.501488,
+      "state_GB": 4.036608
+    },
+    "window_10s": {
+      "batches_per_year": 3153600.0,
+      "tx_GB": 1.0501488,
+      "state_GB": 0.4036608
+    },
+    "window_60s": {
+      "batches_per_year": 525600.0,
+      "tx_GB": 0.1750248,
+      "state_GB": 0.0672768
+    },
+    "window_600s": {
+      "batches_per_year": 52560.0,
+      "tx_GB": 0.01750248,
+      "state_GB": 0.00672768
+    },
+    "window_3600s": {
+      "batches_per_year": 8760.0,
+      "tx_GB": 0.00291708,
+      "state_GB": 0.00112128
+    }
+  },
+  "note": "Excludes block headers, receipts, logs and indices; legacy tx as sent by bench.mjs."
+}
