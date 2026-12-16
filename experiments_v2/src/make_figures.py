@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 import matplotlib
@@ -28,6 +29,11 @@ plt.rcParams.update({
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#8a8984"
 C = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 BASE_GREY = "#9a9994"
+
+def f1(x: float) -> str:
+    """One decimal, ties rounded up on the exact binary value: the same rule as the manuscript tables (JavaScript toFixed)."""
+    return str(Decimal(float(x)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
 
 SHORT = {
     "RPS trip (T >= 320 degC)": "RPS trip (T ≥ 320 °C)",
@@ -80,8 +86,8 @@ def fig_example_run():
     ax.plot(tm, b.T_true[r], color=INK, lw=1.2, label="True outlet temperature (0D model)")
     xf = (k0 + hs) / 60
     ax.fill_between(xf, mean - 1.96 * sd, mean + 1.96 * sd, color=C[0], alpha=0.18, lw=0,
-                    label=f"BSTS 95 % predictive interval at alarm (H = {H // 60} min)")
-    ax.plot(xf, mean, color=C[0], lw=1.6, ls="--", label="BSTS predictive mean")
+                    label=f"BSTS-T 95 % predictive interval at alarm (H = {H // 60} min)")
+    ax.plot(xf, mean, color=C[0], lw=1.6, ls="--", label="BSTS-T predictive mean")
     ax.axhline(PLANT.T_trip, color=INK2, lw=1.0, ls=(0, (4, 2)))
     ax.text(1, PLANT.T_trip + 0.6, "Trip set-point 320 °C", color=INK2, fontsize=7.5)
     ax.axvline(b.t_fault[r] / 60, color=MUTED, lw=0.8, ls=":")
@@ -105,7 +111,7 @@ def fig_example_run():
         for a in (ax, ax2):
             a.axvline(x, color=col, lw=0.9, alpha=0.9)
         ax2.plot([x], [103 - i * 0], marker=mk, color=col, ms=6, mec="white", mew=0.8,
-                 label=f"{SHORT[k]}: {(b.t_breach[r] - ta[k]) / 60:.1f} min lead", ls="none")
+                 label=f"{SHORT[k]}: {f1((b.t_breach[r] - ta[k]) / 60)} min lead", ls="none")
     ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.42), frameon=False, ncol=2,
                handletextpad=0.3, columnspacing=1.2, title="Alarm time and lead before the trip threshold is crossed",
                title_fontsize=7.5)
@@ -132,7 +138,7 @@ def fig_lead_dotplot():
                 ax.plot([row.lead_q25_min, row.lead_q75_min], [i, i], color=col, lw=2.2, solid_capstyle="round")
                 ax.plot([row.lead_median_min], [i], "o", color=col, ms=6, mec="white", mew=0.9)
                 ax.text(row.lead_median_min, i + 0.3,
-                        f"{row.lead_median_min:.1f}", fontsize=6.8, color=INK2, ha="center")
+                        f1(row.lead_median_min), fontsize=6.8, color=INK2, ha="center")
         onset = x.iloc[0].onset_to_breach_median_min
         ax.axvline(onset, color=MUTED, lw=0.8, ls=":")
         ax.set_title(SCN[s], loc="left", fontsize=8.5)

@@ -46,15 +46,15 @@ def architecture():
         ax.text(0.075, y + h / 2, name, ha="center", va="center", fontsize=7.8, fontweight="bold", color=INK)
 
     # physical
-    box(ax, 0.18, 0.045, 0.24, 0.085, "SMR module(s)\nprimary loop: core,\npumps, steam generator")
-    box(ax, 0.45, 0.045, 0.24, 0.085, "Safety I&C and RPS\n(trip T_out ≥ 320 °C)\nnot modified", ec=INK, lw=1.0)
-    box(ax, 0.72, 0.045, 0.26, 0.085, "Plant sensors (1 Hz)\nT_out, ṁ, P_th,\npressure, flux proxy")
+    box(ax, 0.18, 0.045, 0.24, 0.085, "Plant sensors (1 Hz)\nT_out, ṁ, P_th,\npressure, flux proxy")
+    box(ax, 0.45, 0.045, 0.24, 0.085, "SMR module(s)\nprimary loop: core,\npumps, steam generator")
+    box(ax, 0.72, 0.045, 0.26, 0.085, "Safety I&C and RPS\n(trip T_out ≥ 320 °C)\nnot modified", ec=INK, lw=1.0)
     # interaction
     box(ax, 0.18, 0.19, 0.24, 0.07, "Historian / DAQ\n(OT, Level 2)")
     box(ax, 0.45, 0.19, 0.24, 0.07, "One-way data diode\n(no path into OT)", fc="#ffffff", ec=ORANGE, lw=1.2)
     box(ax, 0.72, 0.19, 0.26, 0.07, "Telemetry gateway\n(JSON, WebSocket)")
     # data
-    box(ax, 0.18, 0.32, 0.24, 0.08, "Nominal history\ncalibrates LLT and\nOC-SVM")
+    box(ax, 0.18, 0.32, 0.24, 0.08, "Simulated training runs\nnominal (LLT, OC-SVM)\n+ load-following (OC-SVM)")
     box(ax, 0.45, 0.32, 0.24, 0.08, "Off-chain archive\nraw records held by\noperator + regulator")
     box(ax, 0.72, 0.32, 0.26, 0.08, "Batch builder\n10 s window →\nSHA-256 digest")
     # algorithm: DT / AI / ledger
@@ -64,20 +64,20 @@ def architecture():
     box(ax, 0.47, 0.46, 0.51, 0.335, "", fc=FILL["chain"], ec=ORANGE, lw=1.0)
     ax.text(0.725, 0.77, "Permissioned ledger (Besu, QBFT, 4 validators)",
             ha="center", fontsize=7.3, fontweight="bold", color=INK)
-    sc = [("TelemetryNotary\nbatch digests", 0.49, 0.62), ("AnomalyGuardian\nanomaly events", 0.655, 0.62),
-          ("Compliance\nRegistry", 0.82, 0.62),
-          ("Identity\nRegistry (roles)", 0.49, 0.48), ("Supplier / Part\nRegistries", 0.655, 0.48),
-          ("Waste\nRegistry", 0.82, 0.48)]
+    sc = [("Telemetry\nNotary\n(batch digests)", 0.482, 0.62), ("Anomaly\nGuardian\n(risk events)", 0.606, 0.62),
+          ("Compliance\nRegistry", 0.730, 0.62), ("Grid\nCoordinator\n(set-points)", 0.854, 0.62),
+          ("Identity\nRegistry (roles)", 0.482, 0.48), ("Supplier / Part\nRegistries", 0.606, 0.48),
+          ("Waste\nRegistry", 0.730, 0.48)]
     for t, x, y in sc:
-        box(ax, x, y, 0.145, 0.115, t, fs=6.4)
+        box(ax, x, y, 0.116, 0.115, t, fs=6.0)
     # application
     box(ax, 0.18, 0.855, 0.24, 0.09, "Operator dashboard\nadvisory only,\nno control actions", fc="#ffffff")
     box(ax, 0.45, 0.855, 0.24, 0.09, "Regulator / auditor\nrecomputes digest,\ncompares on-chain", fc="#ffffff")
-    box(ax, 0.72, 0.855, 0.26, 0.09, "Lifecycle views\ncompliance, supply\nchain, waste", fc="#ffffff")
+    box(ax, 0.72, 0.855, 0.26, 0.09, "Lifecycle views\ncompliance, supply chain,\nwaste, grid set-points", fc="#ffffff")
 
     # flows
-    arrow(ax, (0.85, 0.13), (0.85, 0.19))
     arrow(ax, (0.30, 0.13), (0.30, 0.19))
+    arrow(ax, (0.45, 0.0875), (0.42, 0.0875))
     arrow(ax, (0.42, 0.225), (0.45, 0.225))
     arrow(ax, (0.69, 0.225), (0.72, 0.225))
     arrow(ax, (0.85, 0.26), (0.85, 0.32))
@@ -104,12 +104,12 @@ def architecture():
 
 def sequence():
     lanes = ["Plant I&C\n(OT, Level 2)", "Data diode\n+ gateway", "DT analytics\n(OC-SVM, BSTS)",
-             "Batch\nnotariser", "QBFT ledger\n(4 validators)", "Regulator /\nauditor"]
-    xs = [0.075, 0.245, 0.415, 0.585, 0.755, 0.925]
+             "Operator\ndashboard", "Batch\nnotariser", "QBFT ledger\n(4 validators)", "Regulator /\nauditor"]
+    xs = [0.075, 0.217, 0.358, 0.50, 0.642, 0.783, 0.925]
     fig, ax = plt.subplots(figsize=(7.2, 4.6))
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
     for x, l in zip(xs, lanes):
-        box(ax, x - 0.07, 0.905, 0.14, 0.075, l, fs=6.5, fc="#f6f5f2")
+        box(ax, x - 0.062, 0.905, 0.124, 0.075, l, fs=6.1, fc="#f6f5f2")
         ax.plot([x, x], [0.04, 0.905], color=MUTED, lw=0.7, ls=(0, (2, 2)))
 
     def msg(y, i, j, text, col=INK2, ls="-", above=True):
@@ -121,19 +121,19 @@ def sequence():
 
     msg(0.855, 0, 1, "telemetry sample (1 Hz)")
     msg(0.79, 1, 2, "JSON record", col=BLUE)
-    msg(0.79, 2, 3, "append to open batch", col=BLUE)
+    msg(0.79, 2, 4, "append to open batch", col=BLUE)
     note(0.715, 2, "DT step + residual;\nKalman update", w=0.15, h=0.055)
-    note(0.715, 3, "every 10 s:\nSHA-256 digest", w=0.14, h=0.055)
-    msg(0.635, 3, 4, "recordBatch(...)", col=ORANGE)
-    note(0.565, 4, "QBFT commit\n(2 s blocks)", w=0.14, h=0.055)
-    msg(0.495, 4, 3, "receipt (block, key)", col=ORANGE, ls=(0, (3, 2)))
-    note(0.425, 2, "anomaly flag or\nP(breach) ≥ p*", w=0.15, h=0.055)
-    msg(0.355, 2, 4, "risk event, linked to batch key", col=ORANGE)
-    msg(0.29, 2, 0, "advisory alert (no write-back)", col=BLUE, ls=(0, (3, 2)))
-    msg(0.225, 5, 4, "query key / events", col=ORANGE, ls=(0, (3, 2)))
-    msg(0.165, 4, 5, "digest, time, signer", col=ORANGE)
-    msg(0.105, 3, 5, "archived raw batch", col=MUTED, ls=(0, (3, 2)))
-    note(0.045, 5, "recompute;\nmatch = intact", w=0.13, h=0.055)
+    note(0.715, 4, "every 10 s:\nSHA-256 digest", w=0.13, h=0.055)
+    msg(0.635, 4, 5, "recordBatch(...)", col=ORANGE)
+    note(0.565, 5, "QBFT commit\n(2 s blocks)", w=0.13, h=0.055)
+    msg(0.495, 5, 4, "receipt (block, key)", col=ORANGE, ls=(0, (3, 2)))
+    note(0.425, 2, "anomaly flag or\nP(breach) ≥ p*", w=0.13, h=0.055)
+    msg(0.355, 2, 5, "risk event, linked to batch key", col=ORANGE)
+    msg(0.29, 2, 3, "advisory alert", col=BLUE, ls=(0, (3, 2)))
+    msg(0.225, 6, 5, "query key / events", col=ORANGE, ls=(0, (3, 2)))
+    msg(0.165, 5, 6, "digest, time, signer", col=ORANGE)
+    msg(0.105, 4, 6, "archived raw batch", col=MUTED, ls=(0, (3, 2)))
+    note(0.045, 6, "recompute;\nmatch = intact", w=0.115, h=0.055)
     fig.savefig(FIG / "Fig3_dataflow_sequence.png"); fig.savefig(FIG / "Fig3_dataflow_sequence.pdf"); plt.close(fig)
 
 
